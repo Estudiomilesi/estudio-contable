@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Milesi, Cicconi, Brigi & Asoc.</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#181417;color:#F4EDE8;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;height:100vh;width:100vw}
+  .bg{position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,#4A3B47 0%,#231C20 55%,#120F11 100%);z-index:0}
+  .grid{position:fixed;inset:0;background-image:linear-gradient(rgba(184,155,120,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(184,155,120,.05) 1px,transparent 1px);background-size:60px 60px;z-index:1;pointer-events:none}
+  .orb{position:fixed;width:45vw;height:45vw;border-radius:50%;background:radial-gradient(circle,rgba(184,155,120,.16) 0%,transparent 70%);filter:blur(65px);animation:mv 14s infinite alternate ease-in-out;z-index:1}
+  @keyframes mv{from{transform:translate(-5%,-5%)}to{transform:translate(50%,35%)}}
+  header{position:fixed;top:3vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(184,155,120,.3);padding-bottom:1.5vh;z-index:10}
+  .bw{display:flex;align-items:center;gap:15px}
+  .logo-img{height:54px;width:auto;object-fit:contain;border-radius:8px;background:#F4EDE8;padding:3px}
+  .logo-fallback{width:46px;height:52px;background:linear-gradient(135deg,#6D4349,#4A3B47);border:1.5px solid #B89B78;border-radius:6px 6px 24px 24px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:bold;color:#F4EDE8;font-size:.95rem;letter-spacing:1px}
+  .bt{font-family:Georgia,serif;font-size:1.55rem;letter-spacing:.5px}
+  .bs{font-size:.75rem;letter-spacing:3px;color:#B89B78;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .inf{font-size:.9rem;color:#F4EDE8;border:1px solid rgba(184,155,120,.45);padding:8px 18px;border-radius:30px;background:rgba(184,155,120,.12)}
+  .st{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12vh 5vw 6vh;z-index:5}
+  .s{position:absolute;width:92%;max-width:1480px;opacity:0;animation:lp 240s infinite ease-in-out}
+  @keyframes lp{0%{opacity:0;transform:translateY(30px) scale(.98)}0.8%{opacity:1;transform:translateY(0) scale(1)}7.5%{opacity:1;transform:translateY(0) scale(1)}8.33%{opacity:0;transform:translateY(-20px) scale(1.01)}100%{opacity:0}}
+  .s:nth-child(1){animation-delay:0s}.s:nth-child(2){animation-delay:20s}.s:nth-child(3){animation-delay:40s}.s:nth-child(4){animation-delay:60s}.s:nth-child(5){animation-delay:80s}.s:nth-child(6){animation-delay:100s}.s:nth-child(7){animation-delay:120s}.s:nth-child(8){animation-delay:140s}.s:nth-child(9){animation-delay:160s}.s:nth-child(10){animation-delay:180s}.s:nth-child(11){animation-delay:200s}.s:nth-child(12){animation-delay:220s}
+  .tg{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border:1px solid #B89B78;border-radius:25px;font-size:.85rem;letter-spacing:2px;color:#B89B78;text-transform:uppercase;margin-bottom:1rem;background:rgba(184,155,120,.1);font-weight:600}
+  h1{font-family:Georgia,serif;font-size:3.8rem;color:#F4EDE8;margin-bottom:.8rem;line-height:1.1}
+  h2{font-family:Georgia,serif;font-size:3rem;color:#F4EDE8;margin-bottom:1rem}
+  .it{font-family:Georgia,serif;font-style:italic;font-size:1.85rem;color:#B89B78;margin-bottom:1.2rem}
+  p{font-size:1.4rem;line-height:1.6;color:#D5CCC7;max-width:1100px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;margin-top:2rem}
+  .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1rem;margin-top:2rem}
+  .c{background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(184,155,120,.3);border-radius:20px;padding:1.8rem;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .c.hi{border:1.5px solid #B89B78;background:linear-gradient(145deg,rgba(184,155,120,.18),rgba(109,67,73,.15))}
+  .ic{font-size:2.4rem;margin-bottom:.8rem;display:inline-block}
+  .ct{font-family:Georgia,serif;font-size:1.6rem;color:#F4EDE8;margin-bottom:.5rem}
+  .cx{font-size:1.12rem;line-height:1.5;color:#D5CCC7}
+  .rl{display:inline-block;margin-top:.5rem;font-size:.85rem;color:#B89B78;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+  ul{list-style:none;margin-top:1.2rem;display:grid;gap:.8rem}
+  li{font-size:1.35rem;padding:1rem 1.4rem;background:rgba(255,255,255,.04);border-left:4px solid #B89B78;border-radius:0 12px 12px 0;display:flex;align-items:center;gap:14px}
+  .rw{display:flex;align-items:center;justify-content:space-between;gap:3.5rem}
+  .qr{background:#F4EDE8;padding:1.4rem;border-radius:22px;text-align:center;box-shadow:0 0 40px rgba(184,155,120,.35);border:3px solid #B89B78;flex-shrink:0}
+  .qr img{width:240px;height:240px;display:block}
+  .qr div{color:#1F1A1D;font-weight:800;font-size:.95rem;margin-top:10px;letter-spacing:1px}
+  .bar{position:fixed;bottom:0;left:0;height:6px;background:linear-gradient(90deg,#6D4349,#B89B78,#F4EDE8);animation:pb 20s infinite linear;z-index:20}
+  @keyframes pb{from{width:0%}to{width:100%}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div><div class="orb"></div>
+<header>
+  <div class="bw">
+    <img src="/logo.png" class="logo-img" onerror="this.style.display='none';document.getElementById('fb').style.display='flex'">
+    <div id="fb" class="logo-fallback" style="display:none">MCB</div>
+    <div><div class="bt">Milesi, Cicconi, Brigi & Asoc.</div><div class="bs">Estudio Contable · Jurídico · Inmobiliaria</div></div>
+  </div>
+  <div class="inf">📍 Bv. Belgrano y Bv. N.M. Álvarez · 📞 341 500-0400</div>
+</header>
+<div class="st">
+  <div class="s"><span class="tg">✨ Inauguración Nuevo Local</span><h1>Bienvenidos a nuestra nueva casa</h1><div class="it">Bv. Belgrano y Bv. N.M. Álvarez — Álvarez, Santa Fe</div><p>Celebramos la apertura de nuestro nuevo espacio moderno y tecnológico, diseñado para brindarte asesoramiento contable, impositivo, jurídico e inmobiliario integral.</p></div>
+  <div class="s"><span class="tg">🚀 Propuesta Integral</span><h2>Soluciones estratégicas en un solo lugar</h2><div class="g3"><div class="c hi"><div class="ic">📈</div><div class="ct">Estudio Contable</div><div class="cx">Planificación fiscal, impuestos, auditorías, balances y gestión laboral integral.</div></div><div class="c"><div class="ic">⚖️</div><div class="ct">Estudio Jurídico</div><div class="cx">Asesoramiento civil, comercial, laboral, jubilaciones, sociedades y resolución de conflictos.</div></div><div class="c"><div class="ic">🏢</div><div class="ct">División Inmobiliaria</div><div class="cx">Ventas, tasaciones, administración de alquileres e inversiones seguras.</div></div></div></div>
+  <div class="s"><span class="tg">🏛️ Dirección Profesional</span><h2>Socios Directores</h2><div class="g3"><div class="c hi"><div class="ic">💼</div><div class="ct">CP Federico Milesi</div><div class="cx">Contador Público</div><span class="rl">Área Contable e Impositiva</span></div><div class="c hi"><div class="ic">📊</div><div class="ct">CP Juan Martín Brigi</div><div class="cx">Contador Público</div><span class="rl">Área Contable y Auditoría</span></div><div class="c"><div class="ic">⚖️</div><div class="ct">Dra. Corina Cicconi</div><div class="cx">Abogada</div><span class="rl">Área Jurídica e Inmobiliaria</span></div></div></div>
+  <div class="s"><span class="tg">🤝 Capital Humano</span><h2>Nuestro Equipo de Trabajo</h2><p>Un equipo interdisciplinario comprometido con la excelencia y la atención cercana:</p><div class="g5"><div class="c hi"><div class="ct" style="font-size:1.25rem">CP Federico Milesi</div><span class="rl">Socio · Contable</span></div><div class="c hi"><div class="ct" style="font-size:1.25rem">CP Juan Martín Brigi</div><span class="rl">Socio · Contable</span></div><div class="c hi"><div class="ct" style="font-size:1.25rem">Dra. Corina Cicconi</div><span class="rl">Socia · Jurídica</span></div><div class="c"><div class="ct" style="font-size:1.25rem">CP Noelia Mancini</div><span class="rl">Contable</span></div><div class="c"><div class="ct" style="font-size:1.25rem">CP Alma Piersantelli</div><span class="rl">Contable</span></div><div class="c"><div class="ct" style="font-size:1.25rem">CP María Belén Blanco</div><span class="rl">Contable</span></div><div class="c"><div class="ct" style="font-size:1.25rem">CI Paula Cardinale</div><span class="rl">Inmobiliaria</span></div><div class="c"><div class="ct" style="font-size:1.25rem">Luisina Malvestiti</div><span class="rl">Staff</span></div><div class="c"><div class="ct" style="font-size:1.25rem">Luciano Bracani</div><span class="rl">Staff</span></div><div class="c"><div class="ct" style="font-size:1.25rem">María Julia Milesi</div><span class="rl">Staff</span></div></div></div>
+  <div class="s"><span class="tg">💛 Reconocimiento</span><h1>Gracias por confiar en nosotros</h1><div class="it">"Nuestro mayor respaldo es la confianza de quienes nos eligen cada día."</div><p>Agradecemos profundamente a cada cliente, empresa, comercio y familia de Álvarez y la región por permitirnos acompañar sus proyectos y crecer juntos.</p></div>
+  <div class="s"><span class="tg">📈 Área Principal · Contable</span><h2>Estudio Contable</h2><ul><li><span>🧾</span> Asesoramiento impositivo integral para Monotributistas, Responsables Inscriptos y Sociedades.</li><li><span>👥</span> Liquidación de sueldos, cargas sociales y administración integral de recursos humanos.</li><li><span>📑</span> Confección de balances, auditorías externas e internas y certificaciones contables.</li><li><span>🎯</span> Planificación fiscal estratégica y gestiones ante ARCA y organismos provinciales.</li></ul></div>
+  <div class="s"><span class="tg">⚖️ Área Legal</span><h2>Estudio Jurídico</h2><ul><li><span>👴</span> Jubilaciones y gestión previsional integral.</li><li><span>🏥</span> Accidentes y enfermedades laborales (ART).</li><li><span>🏭</span> Asesoramiento laboral preventivo y estratégico para empresas.</li><li><span>🏛️</span> Constitución, reorganización y asesoramiento de Sociedades.</li><li><span>✍️</span> Derecho Civil, Comercial, contratos y sucesiones.</li></ul></div>
+  <div class="s"><span class="tg">🔑 Alianza Estratégica</span><h2>Estudio Cardinale & Cicconi</h2><div class="it">Incorporamos a la Corredora Inmobiliaria Paula Cardinale</div><p>Potenciamos nuestra división inmobiliaria uniendo experiencia comercial con el respaldo contable y jurídico de todo nuestro estudio para garantizar operaciones seguras.</p></div>
+  <div class="s"><span class="tg">🏘️ Gestión Inmobiliaria</span><h2>Soluciones en Bienes Raíces</h2><div class="g3"><div class="c"><div class="ic">🏷️</div><div class="ct">Ventas y Tasaciones</div><div class="cx">Valuaciones reales de mercado y acompañamiento profesional hasta la escritura.</div></div><div class="c"><div class="ic">🔑</div><div class="ct">Alquileres</div><div class="cx">Administración integral, selección de garantías, contratos y cobros.</div></div><div class="c"><div class="ic">📈</div><div class="ct">Inversiones</div><div class="cx">Asesoramiento sobre rentabilidad y oportunidades en Álvarez y toda la zona.</div></div></div></div>
+  <div class="s"><div class="rw"><div><span class="tg">📱 Catálogo Digital en Vivo</span><h2>Explorá nuestras propiedades</h2><p>Escaneá el código QR con la cámara de tu celular para ver en tiempo real nuestra cartera actualizada de casas, departamentos, locales y terrenos en venta y alquiler.</p></div><div class="qr"><img src="/qr-inmo.png" alt="QR Propiedades"><div>📲 ESCANEÁ EL CATÁLOGO</div></div></div></div>
+  <div class="s"><span class="tg">💡 Información Útil</span><h2>Recordatorios para tu gestión</h2><ul><li><span>📅</span> <div><strong>Vencimientos mensuales:</strong> Consultá el calendario de impuestos y cargas sociales con nuestro equipo.</div></li><li><span>📝</span> <div><strong>Contratos y alquileres:</strong> Te asesoramos antes de firmar o renovar acuerdos comerciales o habitacionales.</div></li><li><span>💬</span> <div><strong>Atención personalizada:</strong> Agendá tu consulta presencial o virtual por WhatsApp.</div></li></ul></div>
+  <div class="s"><div class="rw"><div><span class="tg">📞 Contacto Directo</span><h2>Estamos para asesorarte</h2><ul><li><span>📍</span> <div><strong>Dirección:</strong> Bv. Belgrano y Bv. N.M. Álvarez, Álvarez, Santa Fe.</div></li><li><span>📱</span> <div><strong>Teléfono / WhatsApp:</strong> 341 500-0400</div></li><li><span>🕒</span> <div><strong>Horarios:</strong> Lunes a viernes de 8:00 a 17:00 hs.</div></li></ul></div><div class="qr"><img src="/qr-wsp.png" alt="QR WhatsApp"><div>💬 ESCRIBINOS POR WHATSAPP</div></div></div></div>
+</div>
+<div class="bar"></div>
+</body>
+</html>

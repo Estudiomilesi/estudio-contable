@@ -10,6 +10,10 @@ export default function Sidebar({ userRole, userEmail }: { userRole?: string, us
   const [isHovered, setIsHovered] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  if (pathname?.startsWith('/publico') || pathname?.startsWith('/login')) {
+    return null;
+  }
+
   const menuItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
     { name: 'Clientes', path: '/clientes', icon: Users },
