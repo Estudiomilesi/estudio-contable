@@ -13,6 +13,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const senderEmail = request.headers.get('x-user-email') || undefined;
   try {
     const p = await params;
     const transactionId = p.id;
@@ -219,7 +220,7 @@ export async function POST(
               <strong>Concepto:</strong> 
               <span style="background-color: ${colorFondoEtiqueta}; color: ${colorTextoEtiqueta}; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; display: inline-block; margin-top: 4px;">${conceptoPrincipal} - ${conceptoSecundario}</span>
             </p>
-            <p style="margin: 0; font-size: 24px; color: ${colorPrincipal};"><strong>${labelTotal}: ${tx.amount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>
+            <p style="margin: 0; font-size: 24px; color: ${colorPrincipal};"><strong>${labelTotal}: $${tx.amount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></p>
           </div>
           
           ${!isNC2 ? `
@@ -258,7 +259,7 @@ export async function POST(
           content: buffer,
           contentType: 'application/pdf'
         }
-      ]);
+      ], senderEmail);
     }
 
     return NextResponse.json({ message: 'AFIP vinculado y correo enviado exitosamente', tx: updatedTx });

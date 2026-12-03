@@ -28,11 +28,21 @@ export default function ImportAFIPModal({
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
+  const [sendEmailOnImport, setSendEmailOnImport] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!isOpen) return null;
+
+  const fileToBase64 = (f: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(f);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (err) => reject(err);
+    });
+  };
 
   const parseNumber = (val: any) => {
     if (!val) return 0;
@@ -79,7 +89,7 @@ export default function ImportAFIPModal({
         if (!res.ok) throw new Error(data.error || 'Error al procesar PDFs');
 
         // Match clients and determine billing profile
-        const parsed = (data.parsed || []).map((tx: any) => {
+        const parsed = (data.parsed || []).map((tx: any, idx: number) => {
           let matchedClient = null;
           let receptorCuitMatch = '';
           let issuerCuitMatch = '';
@@ -136,6 +146,7 @@ export default function ImportAFIPModal({
           
           return {
             ...tx,
+            _file: files[idx] || null,
             amount: Number(tx.amount) || 0,
             netAmount: Number(tx.netAmount) || 0,
             ivaAmount: Number(tx.ivaAmount) || 0,
@@ -315,16 +326,43 @@ export default function ImportAFIPModal({
     setError('');
     
     try {
+      const preparedTxs = await Promise.all(
+        validTxs.map(async (tx) => {
+          const { _file, ...rest } = tx;
+          if (_file && sendEmailOnImport) {
+            const pdfBase64 = await fileToBase64(_file);
+            return {
+              ...rest,
+              fileName: _file.name,
+              pdfBase64
+            };
+          }
+          return rest;
+        })
+      );
+
       const res = await fetch('/api/comprobantes/importar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transactions: validTxs })
+        body: JSON.stringify({
+          transactions: preparedTxs,
+          sendEmail: sendEmailOnImport
+        })
       });
       
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error al importar');
       
-      alert(`¡Importación exitosa! Se importaron ${data.count} comprobantes.`);
+      let msg = `¡Importación exitosa! Se importaron ${data.count} comprobante(s).`;
+      if (sendEmailOnImport) {
+        msg += `\nSe enviaron ${data.emailedCount || 0} correo(s) con el PDF adjunto.`;
+        if (data.emailErrors && data.emailErrors.length > 0) {
+          msg += `\n\nAvisos de envío:\n- ${data.emailErrors.join('\n- ')}`;
+        }
+      }
+      alert(msg);
+      setParsedData([]);
+      setSendEmailOnImport(false);
       onImportComplete();
       onClose();
     } catch (err: any) {
@@ -336,6 +374,7 @@ export default function ImportAFIPModal({
 
   const validCount = parsedData.filter(t => t.clientId).length;
   const invalidCount = parsedData.length - validCount;
+  const hasPdfFiles = parsedData.some(t => Boolean(t._file));
 
   return (
     <div 
@@ -456,17 +495,34 @@ export default function ImportAFIPModal({
           )}
         </div>
         
-        <div className="p-6 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
-          <button onClick={() => { setParsedData([]); setError(''); onClose(); }} className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-            Cancelar
-          </button>
-          <button 
-            onClick={handleImport}
-            disabled={isLoading || validCount === 0}
-            className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed"
-          >
-            {isLoading ? 'Importando...' : 'Confirmar e Importar'}
-          </button>
+        <div className="p-6 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            {hasPdfFiles && (
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={sendEmailOnImport}
+                  onChange={(e) => setSendEmailOnImport(e.target.checked)}
+                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+                />
+                <span className="text-sm font-medium text-gray-800">
+                  Enviar automáticamente por email al cliente con el PDF adjunto
+                </span>
+              </label>
+            )}
+          </div>
+          <div className="flex justify-end gap-3">
+            <button onClick={() => { setParsedData([]); setSendEmailOnImport(false); setError(''); onClose(); }} className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              Cancelar
+            </button>
+            <button 
+              onClick={handleImport}
+              disabled={isLoading || validCount === 0}
+              className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (sendEmailOnImport ? 'Importando y enviando...' : 'Importando...') : (sendEmailOnImport && hasPdfFiles ? 'Confirmar, Importar y Enviar Email' : 'Confirmar e Importar')}
+            </button>
+          </div>
         </div>
       </div>
     </div>
