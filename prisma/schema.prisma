@@ -272,12 +272,15 @@ model Salary {
 
 
 model ClientNote {
-  id        String   @id @default(cuid())
-  clientId  String
-  client    Client   @relation(fields: [clientId], references: [id])
-  content   String
-  createdBy String
-  createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  clientId         String
+  client           Client   @relation(fields: [clientId], references: [id])
+  content          String
+  attachmentName   String?
+  attachmentMime   String?
+  attachmentBase64 String?
+  createdBy        String
+  createdAt        DateTime @default(now())
 }
 
 model MonthClosing {
