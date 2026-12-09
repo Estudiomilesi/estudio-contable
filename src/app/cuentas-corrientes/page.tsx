@@ -600,55 +600,58 @@ export default function CuentasCorrientesPage() {
     const title = viewMode === 'PENDING' ? 'Composición de Saldos' : 'Estado de Cuenta Corriente';
     
     // Título principal
-    doc.setFontSize(18);
+    doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(15, 23, 42); // slate-900
-    doc.text(title, 14, 20);
+    doc.text(title, 14, 18);
     
     // Firma a la derecha
-    doc.setFontSize(12);
+    doc.setFontSize(11);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(100, 116, 139); // slate-500
-    doc.text(firma, 196, 20, { align: 'right' });
+    doc.text(firma, 196, 18, { align: 'right' });
     
-    // Línea separadora
+    // Línea separadora fina
     doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-    doc.setLineWidth(1.5);
-    doc.line(14, 24, 196, 24);
+    doc.setLineWidth(0.9);
+    doc.line(14, 21.5, 196, 21.5);
     
     // Saludo
-    doc.setFontSize(12);
+    doc.setFontSize(10.5);
     doc.setTextColor(51, 65, 85); // slate-700
-    doc.text(`Hola `, 14, 34);
+    doc.text('Hola ', 14, 29);
+    const holaW = doc.getTextWidth('Hola ');
     doc.setFont('helvetica', 'bold');
-    doc.text(`${selectedClient.name}`, 24, 34);
+    doc.text(selectedClient.name, 14 + holaW, 29);
+    const nameW = doc.getTextWidth(selectedClient.name);
     doc.setFont('helvetica', 'normal');
-    doc.text(',', 24 + doc.getTextWidth(selectedClient.name), 34);
+    doc.text(',', 14 + holaW + nameW, 29);
     
-    doc.text('Te enviamos el reporte de estado de tu cuenta corriente actualizado a la fecha.', 14, 42);
+    doc.setFontSize(9.5);
+    doc.text('Te enviamos el reporte de estado de tu cuenta corriente actualizado a la fecha.', 14, 35);
     
     // Cuadro de saldo
     const isDebt = selectedClient.balance > 0;
     
     // Fondo del cuadro
     doc.setFillColor(isDebt ? 254 : 240, isDebt ? 242 : 253, isDebt ? 242 : 244); // bg-red-50 : bg-green-50
-    doc.roundedRect(14, 50, 182, 28, 2, 2, 'F');
+    doc.roundedRect(14, 40, 182, 20, 2, 2, 'F');
     // Borde izquierdo
     doc.setFillColor(isDebt ? 239 : 34, isDebt ? 68 : 197, isDebt ? 68 : 94); // text-red-500 : text-green-500
-    doc.rect(14, 50, 3, 28, 'F');
+    doc.rect(14, 40, 2.5, 20, 'F');
     
-    doc.setFontSize(10);
+    doc.setFontSize(8.5);
     doc.setTextColor(71, 85, 105); // slate-600
-    doc.text('Estado actual:', 22, 58);
+    doc.text('Estado actual:', 20, 46.5);
     
-    doc.setFontSize(18);
+    doc.setFontSize(15.5);
     doc.setFont('helvetica', 'bold');
     if (isDebt) {
       doc.setTextColor(185, 28, 28); // red-700
-      doc.text(`Saldo a pagar: $${selectedClient.balance.toLocaleString('es-AR', {minimumFractionDigits: 2})}`, 22, 68);
+      doc.text(`Saldo a pagar: $${selectedClient.balance.toLocaleString('es-AR', {minimumFractionDigits: 2})}`, 20, 55.5);
     } else {
       doc.setTextColor(21, 128, 61); // green-700
-      doc.text(`Saldo a favor: $${Math.abs(selectedClient.balance).toLocaleString('es-AR', {minimumFractionDigits: 2})}`, 22, 68);
+      doc.text(`Saldo a favor: $${Math.abs(selectedClient.balance).toLocaleString('es-AR', {minimumFractionDigits: 2})}`, 20, 55.5);
     }
     
     doc.setFont('helvetica', 'normal');
@@ -680,71 +683,88 @@ export default function CuentasCorrientesPage() {
     autoTable(doc, {
       head: [tableColumn],
       body: tableRows,
-      startY: 85,
+      startY: 66,
+      margin: { left: 14, right: 14 },
       theme: 'plain',
       headStyles: { 
-        textColor: [148, 163, 184], // slate-400
+        fillColor: [248, 250, 252],
+        textColor: [100, 116, 139],
         fontStyle: 'bold',
-        halign: 'center'
+        fontSize: 8,
+        cellPadding: { top: 2.5, bottom: 2.5, left: 2, right: 2 },
+        lineColor: [203, 213, 225],
+        lineWidth: { bottom: 0.3 }
       },
       bodyStyles: {
-        lineColor: [226, 232, 240], // slate-200
-        lineWidth: { bottom: 0.5 }
+        lineColor: [226, 232, 240],
+        lineWidth: { bottom: 0.15 },
+        valign: 'middle'
+      },
+      alternateRowStyles: {
+        fillColor: [252, 252, 253]
       },
       styles: { 
-        fontSize: 9, 
-        cellPadding: 6,
+        fontSize: 8.5, 
+        cellPadding: { top: 2, bottom: 2, left: 2, right: 2 },
         textColor: [51, 65, 85]
       },
       columnStyles: { 
-        0: { halign: 'center', cellWidth: 28 },
-        1: { cellWidth: 'auto' },
-        2: { halign: 'right', textColor: [220, 38, 38], fontStyle: 'bold', cellWidth: 30 },
-        3: { halign: 'right', textColor: [22, 163, 74], fontStyle: 'bold', cellWidth: 30 },
-        4: { halign: 'right', fontStyle: 'bold', cellWidth: 30 }
+        0: { halign: 'center', cellWidth: 'wrap', minCellWidth: 20 },
+        1: { halign: 'left', cellWidth: 'auto' },
+        2: { halign: 'right', textColor: [220, 38, 38], fontStyle: 'bold', cellWidth: 'wrap', minCellWidth: 24 },
+        3: { halign: 'right', textColor: [22, 163, 74], fontStyle: 'bold', cellWidth: 'wrap', minCellWidth: 23 },
+        4: { halign: 'right', textColor: [15, 23, 42], fontStyle: 'bold', cellWidth: 'wrap', minCellWidth: 26 }
+      },
+      didParseCell: (data) => {
+        if (data.section === 'head') {
+          if (data.column.index === 0) data.cell.styles.halign = 'center';
+          else if (data.column.index === 1) data.cell.styles.halign = 'left';
+          else data.cell.styles.halign = 'right';
+        }
       }
     });
     
-    let finalY = (doc as any).lastAutoTable.finalY + 15;
+    let finalY = (doc as any).lastAutoTable.finalY + 8;
     
     // Check if we need new page for bank details
     if (isDebt && selectedClient.defaultBankAccount) {
-      if (finalY > 240) {
+      if (finalY > 245) {
         doc.addPage();
         finalY = 20;
       }
       
       // Draw bank details box
       doc.setDrawColor(226, 232, 240); // slate-200
+      doc.setLineWidth(0.25);
       doc.setFillColor(248, 250, 252); // slate-50
-      doc.roundedRect(14, finalY, 182, 35, 3, 3, 'FD');
-      
-      doc.setFontSize(11);
-      doc.setTextColor(51, 65, 85); // slate-700
-      doc.setFont('helvetica', 'bold');
-      doc.text('Datos para transferencia', 20, finalY + 10);
+      doc.roundedRect(14, finalY, 182, 29, 2.5, 2.5, 'FD');
       
       doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Banco: `, 20, finalY + 18);
+      doc.setTextColor(51, 65, 85); // slate-700
       doc.setFont('helvetica', 'bold');
-      doc.text(`${selectedClient.defaultBankAccount.name}`, 20 + doc.getTextWidth('Banco: '), finalY + 18);
+      doc.text('Datos para transferencia', 20, finalY + 8);
+      
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Banco: ', 20, finalY + 14.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${selectedClient.defaultBankAccount.name}`, 20 + doc.getTextWidth('Banco: '), finalY + 14.5);
       
       if (selectedClient.defaultBankAccount.cbu) {
         doc.setFont('helvetica', 'normal');
-        doc.text(`CBU/CVU: `, 20, finalY + 24);
+        doc.text('CBU/CVU: ', 20, finalY + 19.5);
         doc.setFont('helvetica', 'bold');
-        doc.text(`${selectedClient.defaultBankAccount.cbu}`, 20 + doc.getTextWidth('CBU/CVU: '), finalY + 24);
+        doc.text(`${selectedClient.defaultBankAccount.cbu}`, 20 + doc.getTextWidth('CBU/CVU: '), finalY + 19.5);
       }
       
       if (selectedClient.defaultBankAccount.alias) {
         doc.setFont('helvetica', 'normal');
-        doc.text(`Alias: `, 20, finalY + 30);
+        doc.text('Alias: ', 20, finalY + 24.5);
         doc.setFont('helvetica', 'bold');
-        doc.text(`${selectedClient.defaultBankAccount.alias}`, 20 + doc.getTextWidth('Alias: '), finalY + 30);
+        doc.text(`${selectedClient.defaultBankAccount.alias}`, 20 + doc.getTextWidth('Alias: '), finalY + 24.5);
       }
       
-      finalY += 50;
+      finalY += 38;
     }
     
     if (isDebt) {
@@ -752,36 +772,36 @@ export default function CuentasCorrientesPage() {
         doc.addPage();
         finalY = 20;
       }
-      doc.setFontSize(10);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(51, 65, 85);
       doc.text('Por favor, recordá enviarnos el comprobante de transferencia una vez realizado el pago para poder imputarlo', 14, finalY);
-      doc.text('correctamente en tu cuenta.', 14, finalY + 5);
-      finalY += 15;
+      doc.text('correctamente en tu cuenta.', 14, finalY + 4.5);
+      finalY += 12;
     }
     
     if (finalY > 270) {
       doc.addPage();
       finalY = 20;
     }
-    doc.setFontSize(11);
+    doc.setFontSize(9.5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(51, 65, 85);
     doc.text('¡Gracias por elegirnos y confiar en nuestro equipo!', 14, finalY);
     
-    finalY += 15;
-    if (finalY > 270) {
+    finalY += 11;
+    if (finalY > 275) {
       doc.addPage();
       finalY = 20;
     }
     
-    doc.setFontSize(10);
+    doc.setFontSize(9);
     doc.setTextColor(100, 116, 139);
     doc.text('Atentamente,', 14, finalY);
-    doc.setFontSize(12);
+    doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(15, 23, 42);
-    doc.text(firma, 14, finalY + 6);
+    doc.text(firma, 14, finalY + 5.5);
     
     doc.save(`${title.replace(/\s+/g, '_')}_${selectedClient.name.replace(/\s+/g, '_')}.pdf`);
   };

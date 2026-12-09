@@ -121,20 +121,20 @@ export async function POST(request: Request) {
         const remaining = tx.amount - applied;
         const displayAmount = viewMode === 'PENDING' ? remaining : tx.amount;
         
-        const debeStr = isCharge ? `${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}` : '-';
-        const haberStr = !isCharge ? `${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}` : '-';
-        const amountStr = `${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
-        const saldoStr = viewMode === 'PENDING' ? '-' : `${tx.runningBalance.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+        const debeStr = isCharge ? `$${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}` : '-';
+        const haberStr = !isCharge ? `$${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}` : '-';
+        const amountStr = `$${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
+        const saldoStr = viewMode === 'PENDING' ? '-' : `$${tx.runningBalance.toLocaleString('es-AR', {minimumFractionDigits: 2})}`;
         const descriptionStr = tx.description || (isCharge ? 'Cargo' : 'Pago');
 
         // Desktop Row
         desktopTableHtml += `
           <tr style="background-color: ${rowBg}; border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px 10px; color: #334155; white-space: nowrap;">${dateStr}</td>
-            <td style="padding: 12px 10px; color: #334155; font-weight: 500;">${descriptionStr}</td>
-            <td style="padding: 12px 10px; text-align: right; color: #dc2626; font-weight: 500; white-space: nowrap;">${debeStr}</td>
-            <td style="padding: 12px 10px; text-align: right; color: #16a34a; font-weight: 500; white-space: nowrap;">${haberStr}</td>
-            <td style="padding: 12px 10px; text-align: right; color: #0f172a; font-weight: bold; white-space: nowrap;">${saldoStr}</td>
+            <td style="padding: 7px 8px; color: #334155; white-space: nowrap; font-size: 13px;">${dateStr}</td>
+            <td style="padding: 7px 8px; color: #334155; font-weight: 500; font-size: 13px;">${descriptionStr}</td>
+            <td style="padding: 7px 8px; text-align: right; color: #dc2626; font-weight: 600; white-space: nowrap; font-size: 13px;">${debeStr}</td>
+            <td style="padding: 7px 8px; text-align: right; color: #16a34a; font-weight: 600; white-space: nowrap; font-size: 13px;">${haberStr}</td>
+            <td style="padding: 7px 8px; text-align: right; color: #0f172a; font-weight: bold; white-space: nowrap; font-size: 13px;">${saldoStr}</td>
           </tr>
         `;
 
