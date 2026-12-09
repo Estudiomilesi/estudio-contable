@@ -306,12 +306,48 @@ export default function TesoreriaPage() {
       });
 
       if (res.ok) {
+        const createdData = await res.json();
         setFormData({ ...formData, amount: '', description: '', clientId: '' });
         setPrimaryClientAmount('');
         setExtraAllocations([]);
         setIncomingChecks([{ number: '', bank: '', amount: '', issueDate: new Date().toISOString().split('T')[0], dueDate: new Date().toISOString().split('T')[0], isEcheq: false }]);
         setSelectedCheckIds([]);
         fetchData();
+
+        const txIds: string[] = Array.isArray(createdData?.createdAccountTxIds) ? createdData.createdAccountTxIds : [];
+        if (txIds.length > 0) {
+          const promptMsg = txIds.length === 1
+            ? 'Cobro registrado exitosamente. ¿Deseás enviar el recibo al cliente por email ahora?'
+            : `Cobro compartido registrado para ${txIds.length} clientes. ¿Deseás enviar los recibos por email a los clientes ahora?`;
+
+          if (confirm(promptMsg)) {
+            let sentCount = 0;
+            const errors: string[] = [];
+            for (const accTxId of txIds) {
+              try {
+                const mailRes = await fetch('/api/cuentas-corrientes/enviar-recibo', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ accountTxIds: [accTxId] })
+                });
+                const mailData = await mailRes.json();
+                if (mailRes.ok && mailData.success) {
+                  sentCount++;
+                } else {
+                  errors.push(mailData.error || 'Error desconocido');
+                }
+              } catch (mailErr) {
+                errors.push('Error de red al enviar el recibo');
+              }
+            }
+
+            if (errors.length === 0) {
+              alert(sentCount === 1 ? 'Recibo enviado correctamente por email.' : `Se enviaron ${sentCount} recibos correctamente por email.`);
+            } else {
+              alert(`Se enviaron ${sentCount} de ${txIds.length} recibo(s).\nAvisos:\n- ${errors.join('\n- ')}`);
+            }
+          }
+        }
       } else {
         const errorData = await res.json();
         alert('Error: ' + (errorData.error || 'Error al guardar el movimiento'));

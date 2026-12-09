@@ -242,6 +242,7 @@ export async function POST(request: Request) {
       }
 
       let mainTreasuryTx: any = null;
+      const createdAccountTxIds: string[] = [];
 
       for (let i = 0; i < data.clientAllocations.length; i++) {
         const alloc = data.clientAllocations[i];
@@ -296,6 +297,7 @@ export async function POST(request: Request) {
           where: { id: allocTx.id },
           data: { accountTransactionId: accountTx.id }
         });
+        createdAccountTxIds.push(accountTx.id);
 
         let allocParticipacion = 0;
         let allocPagoNeto = allocAmount;
@@ -377,7 +379,7 @@ export async function POST(request: Request) {
         }
       }
 
-      return NextResponse.json(mainTreasuryTx, { status: 201 });
+      return NextResponse.json({ ...mainTreasuryTx, createdAccountTxIds }, { status: 201 });
     }
 
     const nuevaTransaccion = await prisma.treasuryTransaction.create({
@@ -423,6 +425,7 @@ export async function POST(request: Request) {
 
     let participacionPagaEnTesoreria = 0;
     let pagoNetoTesoreria = Math.abs(txAmount);
+    let createdAccountTxId: string | null = null;
     // Si es un ingreso por "Honorarios" y tiene un clientId asociado, registrar el pago en cuenta corriente
     if (data.type === 'INCOME' && data.category === 'Honorarios' && data.clientId) {
       const accountTx = await prisma.accountTransaction.create({
@@ -434,6 +437,7 @@ export async function POST(request: Request) {
           description: `Pago ingresado en ${data.account} - ${data.description || ''}`,
         }
       });
+      createdAccountTxId = accountTx.id;
       
       await prisma.treasuryTransaction.update({
         where: { id: nuevaTransaccion.id },
@@ -571,7 +575,14 @@ export async function POST(request: Request) {
       });
     }
 
-    return NextResponse.json(nuevaTransaccion, { status: 201 });
+    return NextResponse.json(
+      {
+        ...nuevaTransaccion,
+        accountTransactionId: createdAccountTxId,
+        createdAccountTxIds: createdAccountTxId ? [createdAccountTxId] : []
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: 'Error al registrar movimiento' }, { status: 500 });

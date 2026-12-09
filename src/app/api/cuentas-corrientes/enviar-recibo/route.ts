@@ -31,6 +31,10 @@ export async function POST(request: Request) {
     }
 
     const client = txs[0].client;
+    if (!client.email || client.email === 'falta@email.com') {
+      return NextResponse.json({ error: `El cliente ${client.name} no tiene un email configurado.` }, { status: 400 });
+    }
+    const correosDestino = client.email.split(',').map((e: string) => e.trim()).join(', ');
     const totalAmount = txs.reduce((acc, tx) => acc + tx.amount, 0);
     const date = txs[0].date;
     const dateStr = new Date(date).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -176,9 +180,9 @@ export async function POST(request: Request) {
 </html>
     `;
 
-    const senderEmail = request.headers.get('x-user-email') || userEmail || 'fedenilomilesi@gmail.com';
+    const senderEmail = request.headers.get('x-user-email') || userEmail || undefined;
     await sendEmail(
-      client.email,
+      correosDestino,
       `Recibo de Pago - ${client.name}`,
       htmlContent,
       [],

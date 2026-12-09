@@ -310,26 +310,24 @@ export default function CuentasCorrientesPage() {
           alert(alertMsg);
         }
         
-        const accountsUsed = qcPayments.map(p => p.account);
-        if (accountsUsed.includes('CAJA') || accountsUsed.includes('CAJA IVA') || accountsUsed.includes('CHEQUES')) {
-          if (confirm('Cobro registrado exitosamente. ¿Deseás enviarle el recibo actualizado al cliente por email ahora?')) {
+        if (resData.results && resData.results.length > 0) {
+          if (confirm('Cobro registrado exitosamente. ¿Deseás enviarle el recibo al cliente por email ahora?')) {
             try {
-              fetch('/api/cuentas-corrientes/enviar-recibo', {
+              const mailRes = await fetch('/api/cuentas-corrientes/enviar-recibo', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ accountTxIds: resData.results.map((r: any) => r.accountTxId) })
-              }).then(r => r.json()).then(data => {
-                if (data.success) alert('Recibo enviado correctamente.');
-                else alert('Error al enviar el recibo: ' + data.error);
               });
+              const mailData = await mailRes.json();
+              if (mailRes.ok && mailData.success) alert('Recibo enviado correctamente por email.');
+              else alert('Error al enviar el recibo: ' + (mailData.error || 'Desconocido'));
             } catch (e) {
               alert('Error al enviar el recibo');
             }
           }
         }
       } else {
-        const err = await res.json();
-        alert('Error: ' + (err.error || 'No se pudo cobrar'));
+        alert('Error: ' + (resData.error || 'No se pudo cobrar'));
       }
     } catch (error) {
       alert('Error de red');
