@@ -204,7 +204,7 @@ export default function SueldosClient({ initialSalaries, availableChecks }: { in
                     const s = mData[emp];
                     if (!s) return <td key={emp} className="px-4 py-4 text-right text-gray-300 font-medium">-</td>;
                     
-                    rowTotal += s.amount;
+                    rowTotal += Math.max(s.amount || 0, s.paidAmount || 0);
                     const isSelected = selectedSalaries.some(sel => sel.id === s.id);
                     
                     return (
