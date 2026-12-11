@@ -144,21 +144,21 @@ export async function GET(request: Request) {
         let label = tx.description || 'Comprobante';
         if (tx.receiptNumber) label += ` - N° ${tx.receiptNumber}`;
 
-                const applied = tx.type === 'CHARGE' ? tx.paymentsApplied?.reduce((sum: number, app: any) => sum + app.amount, 0) || 0 : tx.chargesCovered?.reduce((sum: number, app: any) => sum + app.amount, 0) || 0;
+        const applied = tx.type === 'CHARGE' ? tx.paymentsApplied?.reduce((sum: number, app: any) => sum + app.amount, 0) || 0 : tx.chargesCovered?.reduce((sum: number, app: any) => sum + app.amount, 0) || 0;
         const displayAmount = tx.amount - applied;
-        const debe = isCharge ? `${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-';
-        const haber = !isCharge ? `${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-';
+        const debe = isCharge ? `$${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-';
+        const haber = !isCharge ? `$${displayAmount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-';
         
         const debeColor = isCharge ? '#dc2626' : '#64748b';
         const haberColor = !isCharge ? '#16a34a' : '#64748b';
 
         tableHtml += `
           <tr style="background-color: ${bg}; border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 10px; color: #64748b;">${dateStr}</td>
-            <td style="padding: 10px; color: #334155;">${label}</td>
-            <td style="padding: 10px; text-align: right; color: ${debeColor}; font-weight: bold;">${debe}</td>
-            <td style="padding: 10px; text-align: right; color: ${haberColor}; font-weight: bold;">${haber}</td>
-            <td style="padding: 10px; text-align: right; color: #64748b; font-weight: bold;">-</td>
+            <td style="padding: 8px; color: #64748b; white-space: nowrap;">${dateStr}</td>
+            <td style="padding: 8px; color: #334155;">${label}</td>
+            <td style="padding: 8px; text-align: right; color: ${debeColor}; font-weight: bold; white-space: nowrap;">${debe}</td>
+            <td style="padding: 8px; text-align: right; color: ${haberColor}; font-weight: bold; white-space: nowrap;">${haber}</td>
+            <td style="padding: 8px; text-align: right; color: #64748b; font-weight: bold; white-space: nowrap;">-</td>
           </tr>
         `;
       });
@@ -170,8 +170,8 @@ export async function GET(request: Request) {
           <div style="margin-top: 30px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;">
             <h3 style="margin-top: 0; color: #334155; font-size: 16px; margin-bottom: 15px;">🏦 Datos para transferencia</h3>
             <p style="margin: 5px 0; color: #475569; font-size: 14px;"><strong>Banco:</strong> ${client.defaultBankAccount.name}</p>
-            <p style="margin: 5px 0; color: #475569; font-size: 14px;"><strong>CBU/CVU:</strong> ${client.defaultBankAccount.cbu}</p>
-            <p style="margin: 5px 0; color: #475569; font-size: 14px;"><strong>Alias:</strong> ${client.defaultBankAccount.alias}</p>
+            ${client.defaultBankAccount.cbu ? `<p style="margin: 5px 0; color: #475569; font-size: 14px;"><strong>CBU/CVU:</strong> ${client.defaultBankAccount.cbu}</p>` : ''}
+            ${client.defaultBankAccount.alias ? `<p style="margin: 5px 0; color: #475569; font-size: 14px;"><strong>Alias:</strong> ${client.defaultBankAccount.alias}</p>` : ''}
           </div>
           <p style="margin-top: 20px; font-size: 14px; color: #64748b;">
             Por favor, recordá enviarnos el comprobante de transferencia una vez realizado el pago para poder imputarlo correctamente en tu cuenta.

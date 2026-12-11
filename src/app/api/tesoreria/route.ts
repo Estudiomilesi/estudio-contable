@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseToUtcNoon } from '@/lib/dateUtils';
 import { recalculatePaymentIva } from '@/lib/iva';
+import { getJwtSecret } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -22,17 +23,18 @@ export async function GET(request: Request) {
       'CHEQUES': 0 
     };
     
-    let userRole = 'COLLABORATOR';
-    const cookieStore = require('next/headers').cookies;
-    const store = await cookieStore();
-    const token = store.get('auth_token')?.value;
-    if (token) {
-      try {
-        const { jwtVerify } = require('jose');
-        const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super-secret-key-for-development-only-12345');
-        const { payload } = await jwtVerify(token, JWT_SECRET);
-        if (payload.role) userRole = payload.role as string;
-      } catch(e) {}
+    let userRole = request.headers.get('x-user-role') || 'COLLABORATOR';
+    if (!request.headers.get('x-user-role')) {
+      const cookieStore = require('next/headers').cookies;
+      const store = await cookieStore();
+      const token = store.get('auth_token')?.value;
+      if (token) {
+        try {
+          const { jwtVerify } = require('jose');
+          const { payload } = await jwtVerify(token, getJwtSecret());
+          if (payload.role) userRole = payload.role as string;
+        } catch(e) {}
+      }
     }
 
     const txsWithBalance = allTxs.map(t => {

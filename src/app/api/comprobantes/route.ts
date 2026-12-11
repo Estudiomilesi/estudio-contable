@@ -40,11 +40,48 @@ export async function GET(request: Request) {
 
     const comprobantes = await prisma.accountTransaction.findMany({
       where: whereClause,
-      include: { client: { select: { name: true, professionalLabel: true, defaultBankAccountId: true, email: true, wantsPdfAttachment: true } }, items: true, paymentCondition: true },
+      select: {
+        id: true,
+        clientId: true,
+        date: true,
+        dueDate: true,
+        type: true,
+        billingProfile: true,
+        netAmount: true,
+        ivaAmount: true,
+        amount: true,
+        description: true,
+        receiptNumber: true,
+        cae: true,
+        caeDueDate: true,
+        afipTipoCmp: true,
+        collaboratorName: true,
+        collaboratorAmount: true,
+        isEmailed: true,
+        createdAt: true,
+        client: { select: { name: true, professionalLabel: true, defaultBankAccountId: true, email: true, wantsPdfAttachment: true, cuit: true } },
+        items: true,
+        paymentCondition: true
+      },
       orderBy: { createdAt: 'desc' },
       take: 400
     });
-    return NextResponse.json(comprobantes);
+
+    const ids = comprobantes.map(c => c.id);
+    const withPdf = ids.length > 0
+      ? await prisma.accountTransaction.findMany({
+          where: { id: { in: ids }, receiptFileBase64: { not: null } },
+          select: { id: true }
+        })
+      : [];
+    const withPdfSet = new Set(withPdf.map(w => w.id));
+
+    return NextResponse.json(
+      comprobantes.map(c => ({
+        ...c,
+        hasReceiptFile: withPdfSet.has(c.id)
+      }))
+    );
   } catch (error) {
     return NextResponse.json({ error: 'Error al obtener comprobantes' }, { status: 500 });
   }

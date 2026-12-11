@@ -14,7 +14,7 @@ export default function Sidebar({ userRole, userEmail }: { userRole?: string, us
     return null;
   }
 
-  const menuItems = [
+  let menuItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
     { name: 'Clientes', path: '/clientes', icon: Users },
     { name: 'Abonos', path: '/facturacion', icon: FileText },
@@ -27,6 +27,11 @@ export default function Sidebar({ userRole, userEmail }: { userRole?: string, us
     ] : []),
     { name: 'Reportes', path: '/reportes', icon: BarChart3 },
   ];
+
+  if (userEmail === 'luisina@estudiomilesi.com') {
+    const allowedForLuisina = new Set(['Clientes', 'Comprobantes', 'Cuentas Corrientes', 'Tesorería']);
+    menuItems = menuItems.filter(item => allowedForLuisina.has(item.name));
+  }
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });

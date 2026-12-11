@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import ReportClient from './ReportClient';
+import { getArgentinaDateParts } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +23,9 @@ export default async function ReportesMesPage({ searchParams }: { searchParams: 
     ...(clientLabelFilter && { client: { professionalLabel: clientLabelFilter } })
   };
 
-  const now = new Date();
-  const selectedMes = mes ? parseInt(mes) - 1 : now.getMonth();
-  const selectedAnio = anio ? parseInt(anio) : now.getFullYear();
+  const argNow = getArgentinaDateParts();
+  const selectedMes = mes ? parseInt(mes) - 1 : argNow.month - 1;
+  const selectedAnio = anio ? parseInt(anio) : argNow.year;
   
   const firstDayOfMonth = new Date(selectedAnio, selectedMes, 1);
   const lastDayOfMonth = new Date(selectedAnio, selectedMes + 1, 0, 23, 59, 59);

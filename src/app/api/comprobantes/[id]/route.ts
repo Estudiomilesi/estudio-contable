@@ -9,7 +9,11 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     // Verificar si existe y si no ha sido enviado
     const tx = await prisma.accountTransaction.findUnique({
-      where: { id }
+      where: { id },
+      include: {
+        paymentsApplied: { select: { id: true } },
+        chargesCovered: { select: { id: true } }
+      }
     });
 
     if (!tx) {
@@ -18,6 +22,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const lockCheck = await checkClosedMonth(tx.date);
     if (lockCheck.isClosed) {
       return NextResponse.json({ error: lockCheck.errorMsg }, { status: 400 });
+    }
+
+    if (tx.paymentsApplied.length > 0 || tx.chargesCovered.length > 0) {
+      return NextResponse.json(
+        { error: 'No se puede eliminar este comprobante porque ya tiene pagos aplicados en cuenta corriente.' },
+        { status: 400 }
+      );
     }
 
     if (tx.isEmailed) {

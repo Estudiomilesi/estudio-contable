@@ -4,8 +4,35 @@ import { prisma } from '@/lib/prisma';
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
+    const { searchParams } = new URL(request.url);
+    const downloadNoteId = searchParams.get('downloadNoteId');
+
+    if (downloadNoteId) {
+      const note = await prisma.clientNote.findFirst({
+        where: { id: downloadNoteId, clientId: resolvedParams.id },
+        select: {
+          attachmentName: true,
+          attachmentMime: true,
+          attachmentBase64: true
+        }
+      });
+      if (!note || !note.attachmentBase64) {
+        return NextResponse.json({ error: 'Adjunto no encontrado' }, { status: 404 });
+      }
+      return NextResponse.json(note);
+    }
+
     const notes = await prisma.clientNote.findMany({
       where: { clientId: resolvedParams.id },
+      select: {
+        id: true,
+        clientId: true,
+        content: true,
+        attachmentName: true,
+        attachmentMime: true,
+        createdBy: true,
+        createdAt: true
+      },
       orderBy: { createdAt: 'desc' }
     });
     return NextResponse.json(notes);

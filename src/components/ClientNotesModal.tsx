@@ -91,14 +91,31 @@ export default function ClientNotesModal({ client, onClose }: { client: any, onC
     }
   };
 
-  const handleDownloadAttachment = (note: any) => {
-    if (!note.attachmentBase64) return;
-    const a = document.createElement('a');
-    a.href = note.attachmentBase64;
-    a.download = note.attachmentName || 'archivo_adjunto';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  const handleDownloadAttachment = async (note: any) => {
+    try {
+      let base64 = note.attachmentBase64;
+      let fileName = note.attachmentName || 'archivo_adjunto';
+      if (!base64) {
+        const res = await fetch(`/api/clientes/${client.id}/notes?downloadNoteId=${encodeURIComponent(note.id)}`);
+        if (!res.ok) {
+          alert('No se pudo descargar el archivo adjunto.');
+          return;
+        }
+        const data = await res.json();
+        base64 = data.attachmentBase64;
+        fileName = data.attachmentName || fileName;
+      }
+      if (!base64) return;
+      const a = document.createElement('a');
+      a.href = base64;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) {
+      console.error(e);
+      alert('Error al descargar el archivo adjunto.');
+    }
   };
 
   const handleDeleteNote = async (noteId: string) => {
@@ -154,7 +171,7 @@ export default function ClientNotesModal({ client, onClose }: { client: any, onC
                   </button>
                 </div>
 
-                {note.attachmentBase64 && note.attachmentName && (
+                {note.attachmentName && (
                   <div className="mt-2.5">
                     <button
                       type="button"

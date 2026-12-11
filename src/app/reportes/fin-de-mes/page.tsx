@@ -2,10 +2,10 @@ import { prisma } from '@/lib/prisma';
 import FinDeMesClient from './FinDeMesClient';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
+import { getJwtSecret } from '@/lib/auth';
+import { getArgentinaDateParts } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
-
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super-secret-key-for-development-only-12345');
 
 export default async function FinDeMesPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const params = await searchParams;
@@ -16,16 +16,15 @@ export default async function FinDeMesPage({ searchParams }: { searchParams: Pro
   let isJuanma = false;
   if (token) {
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       if (payload.email === 'juanmartin@estudiomilesi.com') {
         isJuanma = true;
       }
     } catch (e) {}
   }
 
-  // Determinar el mes a consultar
-  const today = new Date();
-  const currentMonthStr = today.toISOString().substring(0, 7);
+  // Determinar el mes a consultar en horario Argentina
+  const { monthStr: currentMonthStr } = getArgentinaDateParts();
   const targetMonthStr = params.month || currentMonthStr; // 'YYYY-MM'
   
   const [year, month] = targetMonthStr.split('-').map(Number);

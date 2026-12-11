@@ -4,19 +4,40 @@ import { prisma } from '@/lib/prisma';
 export async function GET(request: Request) {
   try {
     const clients = await prisma.client.findMany({
-      include: {
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        professionalLabel: true,
         defaultBankAccount: true,
         accountTransactions: {
-          include: {
+          select: {
+            id: true,
+            clientId: true,
+            date: true,
+            dueDate: true,
+            type: true,
+            billingProfile: true,
+            netAmount: true,
+            ivaAmount: true,
+            amount: true,
+            description: true,
+            receiptNumber: true,
+            isEmailed: true,
+            createdAt: true,
             paymentsApplied: {
-              include: {
+              select: {
+                id: true,
+                amount: true,
                 payment: {
                   select: { description: true }
                 }
               }
             },
             chargesCovered: {
-              include: {
+              select: {
+                id: true,
+                amount: true,
                 charge: {
                   select: { id: true, description: true, receiptNumber: true, date: true, amount: true }
                 }

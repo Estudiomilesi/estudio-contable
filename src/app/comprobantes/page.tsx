@@ -32,6 +32,7 @@ type Comprobante = {
   description: string;
   receiptNumber: string;
   receiptFileBase64?: string;
+  hasReceiptFile?: boolean;
   billingProfile: string;
   isEmailed: boolean;
   createdAt: string;
@@ -346,15 +347,29 @@ export default function ComprobantesPage() {
   };
 
   const handleDownload = async (c: Comprobante) => {
-    if (c.billingProfile !== 'NO_FISCAL' && c.receiptFileBase64) {
-      const a = document.createElement("a");
-      a.href = c.receiptFileBase64;
-      a.download = `Comprobante_${c.receiptNumber || 'AFIP'}.pdf`;
-      a.click();
-    } else {
-      const doc = await generatePdfDoc(c, bancos);
-      doc.save(`Comprobante_${c.receiptNumber || 'Interno'}.pdf`);
+    if (c.billingProfile !== 'NO_FISCAL' && (c.hasReceiptFile || c.receiptFileBase64)) {
+      let base64 = c.receiptFileBase64;
+      if (!base64) {
+        try {
+          const res = await fetch(`/api/comprobantes/${c.id}/pdf`);
+          if (res.ok) {
+            const data = await res.json();
+            base64 = data.receiptFileBase64;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      if (base64) {
+        const a = document.createElement("a");
+        a.href = base64;
+        a.download = `Comprobante_${c.receiptNumber || 'AFIP'}.pdf`;
+        a.click();
+        return;
+      }
     }
+    const doc = await generatePdfDoc(c, bancos);
+    doc.save(`Comprobante_${c.receiptNumber || 'Interno'}.pdf`);
   };
 
   const handleAddItem = () => setItems([...items, { concept: '', amount: '' }]);

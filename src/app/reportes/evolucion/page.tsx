@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import EvolucionClient from './EvolucionClient';
+import { getArgentinaDateParts } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,11 +8,11 @@ export default async function EvolucionPage() {
   const { headers } = await import('next/headers');
   const isJuanma = (await headers()).get('x-is-juanma') === 'true';
 
-  // Últimos 13 meses
-  const today = new Date();
+  // Últimos 13 meses en horario Argentina
+  const argNow = getArgentinaDateParts();
   // El mes actual cuenta como 1, así que vamos 12 meses para atrás
-  const startDate = new Date(today.getFullYear(), today.getMonth() - 12, 1);
-  const endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+  const startDate = new Date(argNow.year, argNow.month - 1 - 12, 1);
+  const endDate = new Date(argNow.year, argNow.month, 0, 23, 59, 59);
 
   const whereClient = isJuanma ? { professionalLabel: { in: ['FJ', 'JF'] as any } } : {};
 
@@ -69,8 +70,8 @@ export default async function EvolucionPage() {
 
   // Inicializar los 13 meses para que el gráfico no tenga huecos
   for (let i = 12; i >= 0; i--) {
-    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-    const monthKey = d.toISOString().substring(0, 7);
+    const d = new Date(argNow.year, argNow.month - 1 - i, 1);
+    const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     let label = new Intl.DateTimeFormat('es-AR', { month: 'short', year: '2-digit' }).format(d);
     label = label.charAt(0).toUpperCase() + label.slice(1);
 

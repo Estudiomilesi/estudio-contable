@@ -129,6 +129,11 @@ model AccountTransaction {
   // Relaciones para composición de saldos
   paymentsApplied PaymentApplication[] @relation("ChargeApplications")
   chargesCovered  PaymentApplication[] @relation("PaymentApplications")
+
+  @@index([clientId, date])
+  @@index([date])
+  @@index([type, date])
+  @@index([receiptNumber])
 }
 
 model PaymentCondition {
@@ -176,6 +181,9 @@ model PaymentApplication {
   
   amount    Float
   createdAt DateTime @default(now())
+
+  @@index([chargeId])
+  @@index([paymentId])
 }
 
 enum TreasuryMovementType {
@@ -210,6 +218,10 @@ model Check {
   outgoingTx   TreasuryTransaction? @relation("OutgoingChecks", fields: [outgoingTxId], references: [id])
   
   createdAt    DateTime             @default(now())
+
+  @@index([status, dueDate])
+  @@index([incomingTxId])
+  @@index([outgoingTxId])
 }
 
 model TreasuryTransaction {
@@ -240,6 +252,11 @@ model TreasuryTransaction {
 
   accountTransactionId String? @unique
   accountTransaction   AccountTransaction? @relation(fields: [accountTransactionId], references: [id], onDelete: Cascade)
+
+  @@index([date])
+  @@index([account, date])
+  @@index([clientId])
+  @@index([parentTransactionId])
 }
 
 
@@ -281,6 +298,8 @@ model ClientNote {
   attachmentBase64 String?
   createdBy        String
   createdAt        DateTime @default(now())
+
+  @@index([clientId, createdAt])
 }
 
 model MonthClosing {

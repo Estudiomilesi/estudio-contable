@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { AlertCircle } from 'lucide-react';
 import DashboardFilter from '@/components/DashboardFilter';
+import { getArgentinaDateParts } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,11 +34,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     })
   };
 
-  const now = new Date();
-  const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+  const argNow = getArgentinaDateParts();
+  const firstDayOfMonth = new Date(argNow.year, argNow.month - 1, 1);
+  const lastDayOfMonth = new Date(argNow.year, argNow.month, 0, 23, 59, 59);
   
-  const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevMonthDate = new Date(argNow.year, argNow.month - 2, 1);
   const firstDayPrev = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), 1);
   const lastDayPrev = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, 0, 23, 59, 59);
 
@@ -138,15 +139,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       });
       if (!latestNoticeClient?.lastDebtNoticeSent) return [];
       const latestDateStr = latestNoticeClient.lastDebtNoticeSent.toISOString().split('T')[0];
-      const allNotices = await prisma.client.findMany({
+      const dayStart = new Date(`${latestDateStr}T00:00:00.000Z`);
+      const dayEnd = new Date(`${latestDateStr}T23:59:59.999Z`);
+      return prisma.client.findMany({
         where: {
-          lastDebtNoticeSent: { not: null },
+          lastDebtNoticeSent: { gte: dayStart, lte: dayEnd },
           ...(clientLabelFilter && { professionalLabel: clientLabelFilter })
         },
         select: { name: true, lastDebtNoticeSent: true },
-        orderBy: { lastDebtNoticeSent: 'desc' }
+        orderBy: { name: 'asc' }
       });
-      return allNotices.filter((c: any) => c.lastDebtNoticeSent.toISOString().split('T')[0] === latestDateStr);
     })()
   ]);
 

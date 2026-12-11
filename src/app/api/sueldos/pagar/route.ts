@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseToUtcNoon } from '@/lib/dateUtils';
+import { checkClosedMonth } from '@/lib/monthLock';
 
 export async function POST(req: Request) {
   try {
@@ -9,6 +10,23 @@ export async function POST(req: Request) {
 
     if (!salaryIds || !Array.isArray(salaryIds) || salaryIds.length === 0 || !date || !payments || !Array.isArray(payments) || payments.length === 0) {
       return NextResponse.json({ error: 'Faltan campos requeridos o pagos inválidos' }, { status: 400 });
+    }
+
+    const lockCheck = await checkClosedMonth(date);
+    if (lockCheck.isClosed) {
+      return NextResponse.json({ error: lockCheck.errorMsg }, { status: 400 });
+    }
+
+    // Validar que los cheques seleccionados sigan en cartera
+    const allSelectedCheckIds = payments.flatMap((p: any) => (p.account === 'CHEQUES' && Array.isArray(p.checkIds) ? p.checkIds : []));
+    if (allSelectedCheckIds.length > 0) {
+      const portfolioChecks = await prisma.check.findMany({
+        where: { id: { in: allSelectedCheckIds }, status: 'IN_PORTFOLIO' },
+        select: { id: true }
+      });
+      if (portfolioChecks.length !== new Set(allSelectedCheckIds).size) {
+        return NextResponse.json({ error: 'Uno o más cheques seleccionados ya no están en cartera.' }, { status: 400 });
+      }
     }
 
     const salariesToPay = await prisma.salary.findMany({

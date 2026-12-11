@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import Sidebar from '@/components/Sidebar';
+import { cookies } from 'next/headers';
+import { jwtVerify } from 'jose';
+import { getJwtSecret } from '@/lib/auth';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -9,9 +12,6 @@ export const metadata: Metadata = {
   title: 'Estudio Jurídico Contable - Gestión',
   description: 'Sistema de gestión de abonos, tesorería y reportes',
 };
-
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
 
 export default async function RootLayout({
   children,
@@ -26,10 +26,12 @@ export default async function RootLayout({
 
   if (token) {
     try {
-      const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'super-secret-key-for-development-only-12345');
-      const { payload } = await jwtVerify(token, JWT_SECRET);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       if (payload.role) {
         userRole = payload.role as string;
+      }
+      if (payload.email) {
+        userEmail = payload.email as string;
       }
       if (payload.email === 'juanmartin@estudiomilesi.com') {
         isJuanma = true;
@@ -45,7 +47,7 @@ export default async function RootLayout({
         <script
           id="user-info"
           type="application/json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({ isJuanma }) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({ isJuanma, userRole, userEmail }) }}
         />
       </head>
       <body className={`${inter.className} flex flex-col md:flex-row h-screen bg-gray-50 text-gray-900 overflow-hidden`}>

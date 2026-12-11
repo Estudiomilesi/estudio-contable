@@ -179,7 +179,8 @@ export async function POST(request: Request) {
               account: payment.account,
               category: retiroSocio,
               description: `Retiro automático s/ cobro ${payment.description || ''}`,
-              clientId: clientId
+              clientId: clientId,
+              parentTransactionId: treasuryTx.id
             }
           });
         }
@@ -193,7 +194,8 @@ export async function POST(request: Request) {
               account: payment.account,
               category: retiroSocio,
               description: `Retiro automático IVA s/ cobro ${payment.description || ''}`,
-              clientId: clientId
+              clientId: clientId,
+              parentTransactionId: treasuryTx.id
             }
           });
         }

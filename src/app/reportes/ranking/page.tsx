@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import RankingClient from './RankingClient';
+import { getArgentinaDateParts } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,13 +9,13 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
   const isFacturado = params.tipo === 'facturado';
   const typeFilter = isFacturado ? 'CHARGE' : 'PAYMENT';
 
-  // Obtener los últimos 6 meses (incluyendo el actual)
-  const today = new Date();
+  // Obtener los últimos 6 meses (incluyendo el actual en horario Argentina)
+  const argNow = getArgentinaDateParts();
   const months: { key: string, label: string }[] = [];
   
   for (let i = 5; i >= 0; i--) {
-    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-    const monthStr = d.toISOString().substring(0, 7); // "YYYY-MM"
+    const d = new Date(argNow.year, argNow.month - 1 - i, 1);
+    const monthStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     
     // Capitalize first letter of month
     let label = new Intl.DateTimeFormat('es-AR', { month: 'short', year: 'numeric' }).format(d);
@@ -23,7 +24,7 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
     months.push({ key: monthStr, label });
   }
 
-  const startDate = new Date(today.getFullYear(), today.getMonth() - 5, 1);
+  const startDate = new Date(argNow.year, argNow.month - 1 - 5, 1);
   
   const { headers } = await import('next/headers');
   const isJuanma = (await headers()).get('x-is-juanma') === 'true';
