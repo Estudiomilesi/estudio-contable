@@ -553,28 +553,41 @@ export async function POST(request: Request) {
     // 6. Automatización: Si es un pago de Sueldos con Empleado, impactar en la planilla (Salary)
     if (data.type === 'EXPENSE' && data.category === 'Sueldos' && data.employeeId && data.salaryMonth) {
       // Usar exactamente el mes que eligió el usuario en la interfaz
-      await prisma.salary.upsert({
+      const existingSalary = await prisma.salary.findUnique({
         where: {
           employeeId_month: {
             employeeId: data.employeeId,
             month: data.salaryMonth
           }
-        },
-        update: {
-          treasuryTxs: {
-            connect: { id: nuevaTransaccion.id }
-          }
-        },
-        create: {
-          employeeId: data.employeeId,
-          month: data.salaryMonth,
-          amount: 0,
-          isPaid: false,
-          treasuryTxs: {
-            connect: { id: nuevaTransaccion.id }
-          }
         }
       });
+
+      if (existingSalary) {
+        await prisma.salary.update({
+          where: { id: existingSalary.id },
+          data: {
+            // Si ya estaba liquidado y pagado (amount > 0 y isPaid), sumamos el pago adicional al monto para que no quede oculto
+            ...(existingSalary.isPaid && existingSalary.amount > 0
+              ? { amount: { increment: Math.abs(txAmount) } }
+              : {}),
+            treasuryTxs: {
+              connect: { id: nuevaTransaccion.id }
+            }
+          }
+        });
+      } else {
+        await prisma.salary.create({
+          data: {
+            employeeId: data.employeeId,
+            month: data.salaryMonth,
+            amount: 0,
+            isPaid: false,
+            treasuryTxs: {
+              connect: { id: nuevaTransaccion.id }
+            }
+          }
+        });
+      }
     }
 
     return NextResponse.json(
