@@ -28,6 +28,7 @@ type Transaction = {
   type: 'CHARGE' | 'PAYMENT';
   amount: number;
   description: string;
+  receiptNumber?: string | null;
   dueDate?: string | null;
   runningBalance: number;
   paymentsApplied?: PaymentApplication[];
@@ -355,6 +356,7 @@ export default function CuentasCorrientesPage() {
       return {
         Fecha: new Date(tx.date).toLocaleDateString('es-AR'),
         Vencimiento: tx.dueDate ? new Date(tx.dueDate).toLocaleDateString('es-AR') : '',
+        Comprobante: tx.receiptNumber || '',
         Concepto: tx.description || (isCharge ? 'Cargo' : 'Pago'),
         Debe: debe,
         Haber: haber,
@@ -1006,6 +1008,7 @@ export default function CuentasCorrientesPage() {
                     <th className="px-3 py-3 w-8"></th>
                     <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase">Fecha</th>
                     <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase">Vto.</th>
+                    <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase whitespace-nowrap">Cbte.</th>
                     <th className="px-3 py-3 text-left text-xs font-bold text-gray-700 uppercase">Detalle</th>
                     <th className="px-3 py-3 text-right tabular-nums text-xs font-bold text-gray-700 uppercase">Debe</th>
                     <th className="px-3 py-3 text-right tabular-nums text-xs font-bold text-gray-700 uppercase">Haber</th>
@@ -1022,7 +1025,7 @@ export default function CuentasCorrientesPage() {
                     });
 
                     if (displayedTransactions.length === 0) {
-                      return <tr><td colSpan={8} className="p-8 text-center text-gray-500">No hay movimientos pendientes.</td></tr>;
+                      return <tr><td colSpan={9} className="p-8 text-center text-gray-500">No hay movimientos pendientes.</td></tr>;
                     }
 
                     return displayedTransactions.map(tx => {
@@ -1051,6 +1054,9 @@ export default function CuentasCorrientesPage() {
                                 {new Date(tx.dueDate || tx.date).toLocaleDateString('es-AR')}
                               </span>
                             ) : '-'}
+                          </td>
+                          <td className="px-3 py-3 whitespace-nowrap text-xs font-mono text-gray-600">
+                            {tx.receiptNumber || '-'}
                           </td>
                           <td className="px-3 py-3 text-sm text-gray-900">
                             {tx.description}
