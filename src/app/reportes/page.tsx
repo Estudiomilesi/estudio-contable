@@ -44,6 +44,13 @@ export default function ReportesDashboard() {
       href: "/reportes/evolucion",
       icon: "📈",
       color: "bg-teal-50 border-teal-200 text-teal-900 hover:bg-teal-100"
+    },
+    {
+      title: "Ritmo Diario de Cobranza",
+      description: "Compará día por día cuánto llevás cobrado este mes contra meses anteriores en un gráfico interactivo.",
+      href: "/reportes/ritmo-cobranza",
+      icon: "📊",
+      color: "bg-violet-50 border-violet-200 text-violet-900 hover:bg-violet-100"
     }
   ];
 
