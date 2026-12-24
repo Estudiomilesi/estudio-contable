@@ -33,6 +33,17 @@ export default function Sidebar({ userRole, userEmail }: { userRole?: string, us
     menuItems = menuItems.filter(item => allowedForLuisina.has(item.name));
   }
 
+  const quickNavLabels = new Map<string, string>([
+    ['Dashboard', 'Inicio'],
+    ['Clientes', 'Clientes'],
+    ['Cuentas Corrientes', 'Cta. Cte.'],
+    ['Tesorería', 'Tesorería'],
+    ['Comprobantes', 'Cbtes.'],
+    ['Abonos', 'Abonos'],
+    ['Reportes', 'Reportes'],
+  ]);
+  const mobileQuickItems = menuItems.slice(0, 4);
+
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = '/login';
@@ -41,15 +52,53 @@ export default function Sidebar({ userRole, userEmail }: { userRole?: string, us
   return (
     <>
       {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between bg-black text-white px-4 py-3 shrink-0">
-        <div className="flex items-center gap-3">
-          <img src="/logo-dark.png" alt="EC" className="h-8 object-contain" />
-          <span className="font-bold text-sm tracking-wider">ESTUDIO</span>
-        </div>
-        <button onClick={() => setIsMobileMenuOpen(true)} className="p-1 text-gray-300 hover:text-white">
-          <Menu size={24} />
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between bg-black text-white px-4 py-2.5 shrink-0 shadow-sm">
+        <Link href={menuItems[0]?.path || '/'} className="flex items-center gap-2.5">
+          <img src="/logo-dark.png" alt="EC" className="h-7 object-contain" />
+          <span className="font-bold text-xs tracking-wider uppercase text-gray-100">Estudio</span>
+        </Link>
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Abrir menú"
+          className="p-2 -mr-2 text-gray-200 hover:text-white active:bg-gray-800 rounded-lg transition-colors"
+        >
+          <Menu size={22} />
         </button>
       </div>
+
+      {/* Mobile Bottom Quick Nav */}
+      <nav
+        aria-label="Navegación rápida"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 flex items-stretch justify-around px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
+      >
+        {mobileQuickItems.map((item) => {
+          const isActive = pathname === item.path || (item.path !== '/' && pathname.startsWith(item.path));
+          return (
+            <Link
+              key={item.path}
+              href={item.path}
+              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-lg transition-colors ${
+                isActive ? 'text-indigo-600' : 'text-gray-500 active:text-gray-900'
+              }`}
+            >
+              <item.icon className={`h-5 w-5 ${isActive ? 'stroke-[2.5]' : ''}`} />
+              <span className={`text-[10px] mt-0.5 leading-none ${isActive ? 'font-bold' : 'font-medium'}`}>
+                {quickNavLabels.get(item.name) || item.name}
+              </span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen(true)}
+          className={`flex flex-col items-center justify-center flex-1 py-1 rounded-lg transition-colors ${
+            isMobileMenuOpen ? 'text-indigo-600' : 'text-gray-500 active:text-gray-900'
+          }`}
+        >
+          <Menu className="h-5 w-5" />
+          <span className="text-[10px] mt-0.5 leading-none font-medium">Más</span>
+        </button>
+      </nav>
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (

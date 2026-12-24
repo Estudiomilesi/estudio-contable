@@ -321,9 +321,9 @@ export default function FacturacionPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">Facturación de Abonos</h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <input 
             type="date" 
             value={billingDate}
@@ -353,9 +353,9 @@ export default function FacturacionPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border bg-white shadow-sm overflow-hidden flex flex-col h-[calc(100vh-140px)]">
-        <div className="p-2 border-b bg-gray-50 flex items-center justify-between sticky top-0 z-20">
-          <div className="relative w-64">
+      <div className="rounded-lg border bg-white shadow-sm overflow-hidden flex flex-col h-[calc(100dvh-11rem)] md:h-[calc(100dvh-140px)]">
+        <div className="p-2 border-b bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sticky top-0 z-20">
+          <div className="relative w-full sm:w-64">
             <input 
               type="text" 
               placeholder="Buscar (min 3 letras)..." 

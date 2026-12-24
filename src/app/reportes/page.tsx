@@ -48,20 +48,20 @@ export default function ReportesDashboard() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">Módulo de Reportes</h1>
-        <p className="text-gray-600 mt-2">Centro de análisis y resultados del estudio.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Módulo de Reportes</h1>
+        <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Centro de análisis y resultados del estudio.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
         {links.map(link => (
           <Link href={link.href} key={link.title}>
-            <div className={`p-6 rounded-xl border ${link.color} transition-all cursor-pointer flex gap-4 h-full`}>
-              <div className="text-4xl">{link.icon}</div>
-              <div>
-                <h3 className="text-lg font-bold">{link.title}</h3>
-                <p className="mt-1 opacity-80 text-sm font-medium">{link.description}</p>
+            <div className={`p-4 sm:p-6 rounded-xl border ${link.color} transition-all cursor-pointer flex items-start gap-3.5 sm:gap-4 h-full active:scale-[0.99]`}>
+              <div className="text-3xl sm:text-4xl shrink-0">{link.icon}</div>
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-lg font-bold">{link.title}</h3>
+                <p className="mt-1 opacity-80 text-xs sm:text-sm font-medium">{link.description}</p>
               </div>
             </div>
           </Link>

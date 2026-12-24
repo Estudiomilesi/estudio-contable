@@ -65,6 +65,7 @@ export default function CuentasCorrientesPage() {
 
   const [clientes, setClientes] = useState<ClientWithBalance[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'ALL' | 'PENDING'>('ALL');
 
@@ -846,9 +847,9 @@ export default function CuentasCorrientesPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row h-auto lg:h-[calc(100vh-100px)] gap-6">
+    <div className="flex flex-col lg:flex-row h-[calc(100dvh-7.5rem)] md:h-[calc(100dvh-100px)] gap-4 lg:gap-6">
       {/* Columna Izquierda: Lista de clientes */}
-      <div className="w-full lg:w-1/3 flex flex-col border rounded-xl bg-white shadow-sm overflow-hidden min-h-[400px] lg:min-h-0">
+      <div className={`w-full lg:w-1/3 flex-col border rounded-xl bg-white shadow-sm overflow-hidden flex-1 lg:flex-none min-h-0 ${mobileShowDetail ? 'hidden lg:flex' : 'flex'}`}>
         <div className="overflow-auto flex-1 p-0">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100 sticky top-0 z-10 shadow-sm">
@@ -913,17 +914,17 @@ export default function CuentasCorrientesPage() {
                 filteredAndSortedClientes.map(c => (
                   <tr 
                     key={c.id} 
-                    onClick={() => setSelectedClientId(c.id)}
-                    className={`cursor-pointer hover:bg-indigo-50 transition-colors ${selectedClientId === c.id ? 'bg-indigo-50 border-l-4 border-indigo-600' : 'border-l-4 border-transparent'}`}
+                    onClick={() => { setSelectedClientId(c.id); setMobileShowDetail(true); }}
+                    className={`cursor-pointer hover:bg-indigo-50 active:bg-indigo-100 transition-colors ${selectedClientId === c.id ? 'bg-indigo-50 border-l-4 border-indigo-600' : 'border-l-4 border-transparent'}`}
                   >
-                    <td className="px-3 py-2 text-sm text-gray-500">
+                    <td className="px-2 sm:px-3 py-2.5 sm:py-2 text-xs sm:text-sm text-gray-500">
                       {c.code}
                     </td>
-                    <td className="px-3 py-2 text-sm text-gray-900 font-medium truncate max-w-[150px]" title={c.name}>
+                    <td className="px-2 sm:px-3 py-2.5 sm:py-2 text-xs sm:text-sm text-gray-900 font-medium truncate max-w-[140px] sm:max-w-[150px]" title={c.name}>
                       {c.name}
                     </td>
                     {!IS_SINGLE_USER && (
-                      <td className="px-3 py-2 text-center">
+                      <td className="px-1.5 sm:px-3 py-2 text-center">
                         <span className={`inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold ${
                           c.professionalLabel === 'F' ? 'bg-green-200 text-green-900' : 
                           c.professionalLabel === 'FJ' ? 'bg-orange-200 text-orange-900' : 
@@ -933,8 +934,8 @@ export default function CuentasCorrientesPage() {
                         </span>
                       </td>
                     )}
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      <div className={`text-sm font-bold ${c.balance > 0 ? 'text-red-700' : c.balance < 0 ? 'text-green-700' : 'text-gray-700'}`}>
+                    <td className="px-2 sm:px-3 py-2.5 sm:py-2 text-right tabular-nums whitespace-nowrap">
+                      <div className={`text-xs sm:text-sm font-bold ${c.balance > 0 ? 'text-red-700' : c.balance < 0 ? 'text-green-700' : 'text-gray-700'}`}>
                         ${Math.abs(c.balance).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                       </div>
                     </td>
@@ -963,45 +964,173 @@ export default function CuentasCorrientesPage() {
       </div>
 
       {/* Columna Derecha: Detalle de la cuenta corriente */}
-      <div className="w-full lg:w-2/3 flex flex-col border rounded-xl bg-white shadow-sm overflow-hidden relative min-h-[500px] lg:min-h-0">
+      <div className={`w-full lg:w-2/3 flex-col border rounded-xl bg-white shadow-sm overflow-hidden relative flex-1 lg:flex-none min-h-0 ${mobileShowDetail ? 'flex' : 'hidden lg:flex'}`}>
         {selectedClient ? (
           <>
-            <div className="p-6 border-b bg-gray-50 flex justify-between items-start">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">{selectedClient.name}</h2>
-                <p className="text-sm text-gray-700 mt-1">
-                  Pagos sin aplicar: <span className="font-semibold text-green-700">${selectedClient.unappliedPayments.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span> | 
-                  Cargos impagos: <span className="font-semibold text-red-700">${selectedClient.unpaidCharges.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+            <div className="p-3.5 sm:p-6 border-b bg-gray-50 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 shrink-0">
+              <div className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileShowDetail(false)}
+                  className="lg:hidden inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 mb-2 -ml-1 px-1 py-0.5"
+                >
+                  ← Volver a la lista
+                </button>
+                <h2 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">{selectedClient.name}</h2>
+                <p className="text-xs sm:text-sm text-gray-700 mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+                  <span>Sin aplicar: <span className="font-semibold text-green-700 tabular-nums">${selectedClient.unappliedPayments.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></span>
+                  <span className="hidden sm:inline">|</span>
+                  <span>Impagos: <span className="font-semibold text-red-700 tabular-nums">${selectedClient.unpaidCharges.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></span>
                 </p>
               </div>
-              <div className="text-right tabular-nums">
-                <div className={`text-3xl font-black mb-2 ${selectedClient.balance > 0 ? 'text-red-700' : selectedClient.balance < 0 ? 'text-green-700' : 'text-gray-900'}`}>
+              <div className="sm:text-right tabular-nums flex flex-col sm:items-end gap-2">
+                <div className={`text-xl sm:text-3xl font-black ${selectedClient.balance > 0 ? 'text-red-700' : selectedClient.balance < 0 ? 'text-green-700' : 'text-gray-900'}`}>
                   Saldo: ${selectedClient.balance.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                 </div>
-                <div className="flex justify-end gap-3 mb-3 text-gray-500">
-                  <button onClick={() => setIsNotesModalOpen(true)} title="Seguimiento (Notas)" className="hover:text-blue-600 transition-colors"><MessageSquare size={20} /></button>
-                  <button onClick={exportClientExcel} title="Descargar en Excel" className="hover:text-green-600 transition-colors"><FileSpreadsheet size={20} /></button>
-                  <button onClick={exportClientPDF} title="Descargar en PDF" className="hover:text-red-600 transition-colors"><FileText size={20} /></button>
-                  <button onClick={handleSendEmail} title="Enviar por Email" className="hover:text-indigo-600 transition-colors text-indigo-500"><Send size={20} /></button>
-                </div>
-                <div className="inline-flex bg-gray-200 p-1 rounded-md">
-                  <button 
-                    onClick={() => setViewMode('ALL')}
-                    className={`px-3 py-1 text-xs font-bold rounded ${viewMode === 'ALL' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}
-                  >
-                    Todos
-                  </button>
-                  <button 
-                    onClick={() => setViewMode('PENDING')}
-                    className={`px-3 py-1 text-xs font-bold rounded ${viewMode === 'PENDING' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}
-                  >
-                    Composición de Saldos
-                  </button>
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+                  <div className="flex items-center gap-3 text-gray-500">
+                    <button onClick={() => setIsNotesModalOpen(true)} title="Seguimiento (Notas)" className="p-1.5 hover:text-blue-600 transition-colors bg-white rounded-md border border-gray-200"><MessageSquare size={17} /></button>
+                    <button onClick={exportClientExcel} title="Descargar en Excel" className="p-1.5 hover:text-green-600 transition-colors bg-white rounded-md border border-gray-200"><FileSpreadsheet size={17} /></button>
+                    <button onClick={exportClientPDF} title="Descargar en PDF" className="p-1.5 hover:text-red-600 transition-colors bg-white rounded-md border border-gray-200"><FileText size={17} /></button>
+                    <button onClick={handleSendEmail} title="Enviar por Email" className="p-1.5 hover:text-indigo-600 transition-colors text-indigo-500 bg-white rounded-md border border-gray-200"><Send size={17} /></button>
+                  </div>
+                  <div className="inline-flex bg-gray-200 p-1 rounded-md">
+                    <button 
+                      onClick={() => setViewMode('ALL')}
+                      className={`px-2.5 sm:px-3 py-1 text-xs font-bold rounded ${viewMode === 'ALL' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                      Todos
+                    </button>
+                    <button 
+                      onClick={() => setViewMode('PENDING')}
+                      className={`px-2.5 sm:px-3 py-1 text-xs font-bold rounded whitespace-nowrap ${viewMode === 'PENDING' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}
+                    >
+                      Composición
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="overflow-auto flex-1 p-0">
+            {/* Mobile Card View */}
+            <div className="md:hidden overflow-y-auto flex-1 divide-y divide-gray-100 bg-gray-50/40 p-2 space-y-2">
+              {(() => {
+                const displayedTransactions = selectedClient.transactions.filter(tx => {
+                  if (viewMode === 'ALL') return true;
+                  const applied = getAppliedAmount(tx);
+                  return applied < tx.amount;
+                });
+
+                if (displayedTransactions.length === 0) {
+                  return <div className="p-8 text-center text-sm text-gray-500">No hay movimientos pendientes.</div>;
+                }
+
+                return displayedTransactions.map(tx => {
+                  const applied = getAppliedAmount(tx);
+                  const isFullyApplied = applied >= tx.amount;
+                  const isCharge = tx.type === 'CHARGE';
+                  const isOverdue = isCharge && !isFullyApplied && ((tx.dueDate && new Date(tx.dueDate) < new Date()) || (!tx.dueDate && new Date(tx.date) < new Date()));
+                  const displayAmt = viewMode === 'PENDING' ? tx.amount - applied : tx.amount;
+                  const isAppliedByNC = isCharge && isFullyApplied && tx.paymentsApplied?.some(app => app.payment?.description?.includes('NC -') || app.payment?.description?.includes('Anula Comprobantes'));
+
+                  return (
+                    <div
+                      key={tx.id}
+                      className={`rounded-lg border p-3 shadow-xs transition-colors ${selectedChargeIds.has(tx.id) ? 'bg-indigo-50 border-indigo-300' : 'bg-white border-gray-200'}`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          {isCharge && !isFullyApplied && (
+                            <input
+                              type="checkbox"
+                              checked={selectedChargeIds.has(tx.id)}
+                              onChange={() => toggleChargeSelection(tx.id)}
+                              className="mt-0.5 w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500">
+                              <span className="font-semibold text-gray-700">{new Date(tx.date).toLocaleDateString('es-AR')}</span>
+                              {tx.receiptNumber && (
+                                <span className="font-mono bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded text-[10px]">
+                                  {tx.receiptNumber}
+                                </span>
+                              )}
+                              {isCharge && (
+                                <span className={isOverdue ? 'text-red-600 font-semibold' : 'text-gray-500'}>
+                                  Vto: {new Date(tx.dueDate || tx.date).toLocaleDateString('es-AR')}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs font-medium text-gray-900 mt-1 break-words">{tx.description}</p>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0 tabular-nums">
+                          <div className={`text-sm font-bold ${isCharge ? 'text-red-700' : 'text-green-700'}`}>
+                            {isCharge ? '' : '-'}${displayAmt.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                          </div>
+                          {viewMode === 'ALL' && (
+                            <div className={`text-[11px] font-semibold ${tx.runningBalance > 0 ? 'text-red-600' : tx.runningBalance < 0 ? 'text-green-600' : 'text-gray-500'}`}>
+                              Saldo: ${tx.runningBalance.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-gray-100">
+                        <div>
+                          {isCharge ? (
+                            isFullyApplied ? (
+                              <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${isAppliedByNC ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
+                                {isAppliedByNC ? 'Aplicado' : 'Pagado'}
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800 tabular-nums">
+                                Debe ${(tx.amount - applied).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                              </span>
+                            )
+                          ) : (
+                            isFullyApplied ? (
+                              <span className="inline-flex rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-800">Aplicado</span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">Sin aplicar</span>
+                            )
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {isCharge && !isFullyApplied && (
+                            <button
+                              onClick={() => handleOpenQuickCollect(tx.id)}
+                              className="inline-flex items-center justify-center bg-indigo-600 active:bg-indigo-700 text-white rounded-md px-3 py-1.5 text-xs font-bold shadow-sm"
+                            >
+                              $ Cobrar
+                            </button>
+                          )}
+                          {!isCharge && !isFullyApplied && (
+                            <button
+                              onClick={() => openApplyModal(tx)}
+                              className="inline-flex rounded-md bg-indigo-100 active:bg-indigo-200 px-2.5 py-1.5 text-xs font-bold text-indigo-800"
+                            >
+                              Aplicar
+                            </button>
+                          )}
+                          {!isCharge && !tx.description?.startsWith('NC -') && (
+                            <button
+                              onClick={() => printReceiptPDF(tx)}
+                              className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white text-gray-700 px-2.5 py-1.5 text-xs font-semibold shadow-sm"
+                            >
+                              <Printer size={13} /> Recibo
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+
+            <div className="hidden md:block overflow-auto flex-1 p-0">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-100 sticky top-0 z-10">
                   <tr>
@@ -1140,8 +1269,8 @@ export default function CuentasCorrientesPage() {
 
         {/* Modal Aplicar Pago */}
         {applyingPayment && (
-          <div className="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-lg p-6 w-[450px]">
+          <div className="fixed inset-0 bg-gray-900/50 flex items-center justify-center z-50 p-3">
+            <div className="bg-white rounded-xl shadow-lg p-5 sm:p-6 w-full max-w-[450px] max-h-[90dvh] overflow-y-auto">
               <h3 className="text-xl font-bold mb-4 text-gray-900">Aplicar Saldo a Favor</h3>
               <p className="text-sm text-gray-700 mb-4">
                 Saldo Disponible: <strong>${(applyingPayment.amount - getAppliedAmount(applyingPayment)).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
@@ -1203,27 +1332,27 @@ export default function CuentasCorrientesPage() {
         )}
         {/* Floating Bulk Collect Button */}
         {selectedChargeIds.size > 0 && selectedClient && (
-          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-indigo-600 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-4 z-20 animate-fade-in-up">
-            <span className="font-bold flex items-center gap-2">
-              {selectedChargeIds.size} seleccionados
-              <span className="bg-indigo-800 text-indigo-100 px-2 py-0.5 rounded text-sm whitespace-nowrap">
-                ($ {Array.from(selectedChargeIds).reduce((sum, id) => {
+          <div className="fixed md:absolute bottom-20 md:bottom-auto md:top-4 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl sm:rounded-full shadow-xl flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-30 w-[calc(100vw-1.5rem)] max-w-lg md:w-auto">
+            <span className="font-bold text-xs sm:text-sm flex items-center gap-1.5">
+              {selectedChargeIds.size} sel.
+              <span className="bg-indigo-800 text-indigo-100 px-2 py-0.5 rounded text-xs whitespace-nowrap tabular-nums">
+                ${Array.from(selectedChargeIds).reduce((sum, id) => {
                   const charge = selectedClient.transactions.find(tx => tx.id === id);
                   return sum + (charge ? charge.amount - getAppliedAmount(charge) : 0);
-                }, 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})})
+                }, 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
               </span>
             </span>
             <button 
               onClick={() => handleOpenQuickCollect()}
-              className="bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-1.5 rounded-full font-black text-sm transition-colors"
+              className="bg-white text-indigo-700 hover:bg-indigo-50 px-3 sm:px-4 py-1.5 rounded-full font-black text-xs sm:text-sm transition-colors whitespace-nowrap"
             >
-              $ Cobrar Seleccionados
+              $ Cobrar
             </button>
             <button 
               onClick={() => setSelectedChargeIds(new Set())}
-              className="text-indigo-200 hover:text-white"
+              className="text-indigo-200 hover:text-white font-bold px-1"
             >
-              x
+              ✕
             </button>
           </div>
         )}
@@ -1237,8 +1366,8 @@ export default function CuentasCorrientesPage() {
         )}
 
         {isQuickCollectOpen && selectedClient && (
-          <div className="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-lg p-6 w-[500px]">
+          <div className="fixed inset-0 bg-gray-900/50 flex items-center justify-center z-50 p-3">
+            <div className="bg-white rounded-xl shadow-lg p-5 sm:p-6 w-full max-w-[500px] max-h-[90dvh] overflow-y-auto">
               <h3 className="text-xl font-bold mb-4 text-gray-900">Cobro Múltiple</h3>
               <p className="text-sm text-gray-700 mb-4">
                 Estás por registrar un cobro por <strong>{selectedChargeIds.size} comprobante(s)</strong>.

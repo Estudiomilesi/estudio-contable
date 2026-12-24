@@ -442,14 +442,14 @@ export default function ComprobantesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">Comprobantes Individuales</h1>
-          <p className="text-sm text-gray-500 mt-1">Emití facturas, notas de crédito y adjuntá comprobantes de AFIP.</p>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Emití facturas, notas de crédito y adjuntá comprobantes de AFIP.</p>
         </div>
         <button 
           onClick={() => setIsImportModalOpen(true)}
-          className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md shadow-sm transition-colors text-sm flex items-center gap-2"
+          className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md shadow-sm transition-colors text-sm flex items-center justify-center gap-2 w-full sm:w-auto"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
           Importar AFIP (PDF/Excel)
@@ -459,7 +459,7 @@ export default function ComprobantesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* FORMULARIO */}
-        <div className="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-fit">
+        <div className="lg:col-span-1 bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-200 h-fit">
           <h2 className="text-lg font-bold mb-4 text-gray-800">Nuevo Comprobante</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             
@@ -731,8 +731,8 @@ export default function ComprobantesPage() {
         </div>
 
         {/* LISTADO LATERAL (TABLA) */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col max-h-[800px]">
-          <div className="p-4 border-b bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col lg:max-h-[800px]">
+          <div className="p-3.5 sm:p-4 border-b bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
             <div className="flex items-center gap-2">
               <h2 className="font-semibold text-gray-800">Últimos Comprobantes</h2>
               <span className="text-xs text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full font-medium">
@@ -769,7 +769,75 @@ export default function ComprobantesPage() {
             </div>
           </div>
           
-          <div className="overflow-auto flex-1 p-0">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-gray-100 bg-white">
+            {processedComprobantes().length === 0 ? (
+              <div className="p-8 text-center text-gray-500 text-sm">No hay comprobantes registrados</div>
+            ) : (
+              processedComprobantes().map(c => (
+                <div key={c.id} className="p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="font-semibold text-gray-600">{new Date(c.date).toLocaleDateString('es-AR', {day: '2-digit', month: '2-digit', year: '2-digit'})}</span>
+                        {c.billingProfile === 'NO_FISCAL' && <span className="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-medium text-[10px]">No F.</span>}
+                        {c.billingProfile === 'FEDE_RI' && <span className="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-medium text-[10px]">F RI</span>}
+                        {c.billingProfile === 'JUANMA_MONO' && <span className="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-medium text-[10px]">{IS_CORI ? 'Mono' : 'J Mono'}</span>}
+                        {c.client?.professionalLabel && (
+                          <span className={`inline-flex rounded-full px-1.5 text-[10px] font-bold leading-4 ${
+                            c.client.professionalLabel === 'F' ? 'bg-green-200 text-green-900' :
+                            c.client.professionalLabel === 'FJ' ? 'bg-orange-200 text-orange-900' :
+                            'bg-blue-200 text-blue-900'
+                          }`}>
+                            {c.client.professionalLabel}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-bold text-gray-900 mt-1 break-words">{c.client?.name}</div>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <span className="font-mono text-[10px] text-gray-500">{c.receiptNumber || '-'}</span>
+                        {!c.isEmailed && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-100 text-amber-800">
+                            Pendiente Envío
+                          </span>
+                        )}
+                      </div>
+                      {c.description && <p className="text-[11px] text-gray-600 mt-0.5 break-words">{c.description}</p>}
+                    </div>
+                    <div className={`text-sm font-bold tabular-nums shrink-0 ${c.type === 'CHARGE' ? 'text-gray-900' : 'text-green-600'}`}>
+                      {c.type === 'PAYMENT' ? '-' : ''}${c.amount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-gray-50">
+                    {!c.isEmailed && c.billingProfile === 'NO_FISCAL' && (
+                      <button onClick={() => handleSendHtmlEmail(c)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold">
+                        <Mail size={12} /> Enviar
+                      </button>
+                    )}
+                    {!c.isEmailed && c.billingProfile !== 'NO_FISCAL' && (
+                      <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold">
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          className="hidden"
+                          onChange={(e) => handleAdjuntarAFIP(c.id, e)}
+                        />
+                        AFIP <Mail size={12} />
+                      </label>
+                    )}
+                    <button onClick={() => handleDownload(c)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-white text-gray-700 text-[11px] font-medium">
+                      <Download size={12} /> PDF
+                    </button>
+                    <button onClick={() => handleDelete(c.id)} className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-200 bg-red-50 text-red-600 text-[11px]" title="Eliminar">
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-auto flex-1 p-0">
             <table className="min-w-full divide-y divide-gray-200 relative">
               <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
                 <tr>

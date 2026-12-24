@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import Sidebar from '@/components/Sidebar';
@@ -11,6 +11,12 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: 'Estudio Jurídico Contable - Gestión',
   description: 'Sistema de gestión de abonos, tesorería y reportes',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default async function RootLayout({
@@ -50,9 +56,9 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify({ isJuanma, userRole, userEmail }) }}
         />
       </head>
-      <body className={`${inter.className} flex flex-col md:flex-row h-screen bg-gray-50 text-gray-900 overflow-hidden`}>
+      <body className={`${inter.className} flex flex-col md:flex-row h-dvh bg-gray-50 text-gray-900 overflow-hidden`}>
         <Sidebar userRole={userRole} userEmail={userEmail} />
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 md:p-8 pb-20 md:pb-8">
           {children}
         </main>
       </body>

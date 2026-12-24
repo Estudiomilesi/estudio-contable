@@ -263,75 +263,75 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const resultadoProvisorio = cobradoMesTotal - gastosPagados;
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-between items-end">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Dashboard General</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Dashboard General</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1">
             Bienvenido al sistema de gestión del {process.env.NEXT_PUBLIC_STUDIO_NAME === 'CORI' ? 'Estudio Jurídico Cicconi' : 'Estudio Contable'}.
           </p>
         </div>
         {!IS_SINGLE_USER && !isJuanma && <DashboardFilter currentLabel={currentLabel} />}
       </div>
       
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-800 border-b pb-2">Resumen General</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Link href="/facturacion" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Abonos Activos</h3>
-            <p className="mt-4 text-4xl font-black text-gray-900">{totalAbonosActivos}</p>
+      <div className="space-y-3 sm:space-y-4">
+        <h2 className="text-base sm:text-xl font-bold text-gray-800 border-b pb-2">Resumen General</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <Link href="/facturacion" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Abonos Activos</h3>
+            <p className="mt-2 sm:mt-4 text-xl sm:text-2xl xl:text-3xl font-black tabular-nums text-gray-900 leading-tight">{totalAbonosActivos}</p>
           </Link>
           
-          <Link href="/facturacion" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Abonos Estimado</h3>
-            <p className="mt-4 text-4xl font-black text-gray-900">
+          <Link href="/facturacion" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Abonos Estimado</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-gray-900 leading-tight break-words">
               ${facturacionEstimada.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
 
-          <Link href="/cuentas-corrientes" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-red-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-red-600 transition-colors">Deuda a Cobrar (Cta. Cte.)</h3>
-            <p className="mt-4 text-4xl font-black text-red-600">
+          <Link href="/cuentas-corrientes" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-red-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-red-600 transition-colors">Deuda a Cobrar</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-red-600 leading-tight break-words">
               ${deudaPendienteTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
 
-          <Link href="/tesoreria" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-green-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-green-600 transition-colors">Total Tesorería (Disp.)</h3>
-            <p className="mt-4 text-4xl font-black text-green-600">
+          <Link href="/tesoreria" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-green-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-green-600 transition-colors">Tesorería Disp.</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-green-600 leading-tight break-words">
               ${tesoreriaTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
         </div>
       </div>
 
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-800 border-b pb-2">Avance del Mes en Curso</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Link href={`/reportes/mes?tipo=facturado&label=${currentLabel}`} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Facturado este mes</h3>
-            <p className="mt-4 text-4xl font-black text-indigo-700">
+      <div className="space-y-3 sm:space-y-4">
+        <h2 className="text-base sm:text-xl font-bold text-gray-800 border-b pb-2">Avance del Mes en Curso</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <Link href={`/reportes/mes?tipo=facturado&label=${currentLabel}`} className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Facturado del mes</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-indigo-700 leading-tight break-words">
               ${facturacionMesTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
 
-          <Link href={`/reportes/mes?tipo=cobrado&label=${currentLabel}`} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-green-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-green-600 transition-colors">Cobrado este mes</h3>
-            <p className="mt-4 text-4xl font-black text-green-700">
+          <Link href={`/reportes/mes?tipo=cobrado&label=${currentLabel}`} className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-green-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-green-600 transition-colors">Cobrado del mes</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-green-700 leading-tight break-words">
               ${cobradoMesTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
 
-          <Link href="/reportes/fin-de-mes#gastos" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-red-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-red-600 transition-colors">Gastos pagados este mes</h3>
-            <p className="mt-4 text-4xl font-black text-red-600">
+          <Link href="/reportes/fin-de-mes#gastos" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-red-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-red-600 transition-colors">Gastos del mes</h3>
+            <p className="mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums text-red-600 leading-tight break-words">
               -${gastosPagados.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>
 
-          <Link href="/reportes/fin-de-mes" className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer group">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Resultado Provisorio</h3>
-            <p className={`mt-4 text-4xl font-black ${resultadoProvisorio >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+          <Link href="/reportes/fin-de-mes" className="rounded-xl sm:rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-5 lg:p-6 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-indigo-400 active:scale-[0.99] transition-all cursor-pointer group min-w-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Resultado Prov.</h3>
+            <p className={`mt-2 sm:mt-4 text-base sm:text-2xl xl:text-3xl font-black tabular-nums leading-tight break-words ${resultadoProvisorio >= 0 ? 'text-green-700' : 'text-red-700'}`}>
               ${resultadoProvisorio.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </p>
           </Link>

@@ -420,9 +420,9 @@ export default function TesoreriaPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold tracking-tight">Tesorería</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Tesorería</h1>
       </div>
 
       {(expiringYellowChecks.length > 0 || expiringRedChecks.length > 0) && (
@@ -478,13 +478,13 @@ export default function TesoreriaPage() {
       )}
 
       {/* Saldos Cards */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
         <div 
           onClick={() => setSelectedFilterAccount(null)}
-          className={`rounded-xl border bg-white p-6 shadow-sm cursor-pointer transition-all hover:shadow-md ${selectedFilterAccount === null ? 'border-gray-800 border-2 bg-gray-50' : 'border-gray-200'}`}
+          className={`rounded-xl border bg-white p-3 sm:p-4 lg:p-5 shadow-sm cursor-pointer transition-all hover:shadow-md min-w-0 ${selectedFilterAccount === null ? 'border-gray-800 border-2 bg-gray-50' : 'border-gray-200'}`}
         >
-          <h3 className="text-sm font-medium text-gray-700">Total Disponible</h3>
-          <p className="mt-2 text-2xl font-bold text-gray-900">${saldoTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+          <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-gray-600">Total Disp.</h3>
+          <p className="mt-1 sm:mt-2 text-base sm:text-xl font-black tabular-nums text-gray-900 leading-tight break-words">${saldoTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
         </div>
         
         {TREASURY_ACCOUNTS.map((acc) => {
@@ -494,10 +494,10 @@ export default function TesoreriaPage() {
             <div 
               key={acc}
               onClick={() => setSelectedFilterAccount(isSelected ? null : acc)}
-              className={`rounded-xl border p-4 shadow-sm cursor-pointer transition-all hover:shadow-md ${colors.bg} ${isSelected ? `${colors.border} border-2 ring-1 ring-inset ${colors.ring}` : 'border-transparent opacity-80 hover:opacity-100'}`}
+              className={`rounded-xl border p-3 sm:p-4 shadow-sm cursor-pointer transition-all hover:shadow-md min-w-0 ${colors.bg} ${isSelected ? `${colors.border} border-2 ring-1 ring-inset ${colors.ring}` : 'border-transparent opacity-80 hover:opacity-100'}`}
             >
-              <h3 className={`text-xs font-semibold uppercase tracking-wider ${colors.text}`}>{acc}</h3>
-              <p className={`mt-1 text-lg font-bold ${colors.text}`}>${(saldos[acc] || 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+              <h3 className={`text-[11px] sm:text-xs font-semibold uppercase tracking-wider truncate ${colors.text}`}>{acc}</h3>
+              <p className={`mt-1 text-sm sm:text-lg font-bold tabular-nums leading-tight break-words ${colors.text}`}>${(saldos[acc] || 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
             </div>
           );
         })}
@@ -506,17 +506,17 @@ export default function TesoreriaPage() {
         {!IS_CORI && (
           <div 
             onClick={() => setSelectedFilterAccount(selectedFilterAccount === 'CAJA IVA' ? null : 'CAJA IVA')}
-            className={`rounded-xl border border-orange-200 bg-orange-50 p-4 shadow-sm cursor-pointer transition-all hover:shadow-md opacity-70 hover:opacity-100 ${selectedFilterAccount === 'CAJA IVA' ? 'border-orange-600 border-2 ring-1 ring-inset ring-orange-600' : ''}`}
+            className={`rounded-xl border border-orange-200 bg-orange-50 p-3 sm:p-4 shadow-sm cursor-pointer transition-all hover:shadow-md opacity-70 hover:opacity-100 min-w-0 ${selectedFilterAccount === 'CAJA IVA' ? 'border-orange-600 border-2 ring-1 ring-inset ring-orange-600' : ''}`}
           >
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-orange-900">CAJA IVA (No Disp.)</h3>
-            <p className="mt-1 text-lg font-bold text-orange-900">${(saldos['CAJA IVA'] || 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+            <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-orange-900 truncate">CAJA IVA</h3>
+            <p className="mt-1 text-sm sm:text-lg font-bold tabular-nums leading-tight break-words text-orange-900">${(saldos['CAJA IVA'] || 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-3">
         {/* Formulario */}
-        <div className={`col-span-1 rounded-xl border p-6 shadow-sm h-fit max-h-[800px] overflow-y-auto transition-colors duration-300 ${formData.type === 'INCOME' ? 'bg-green-50 border-green-200' : (formData.type === 'TRANSFER' ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200')}`}>
+        <div className={`col-span-1 rounded-xl border p-4 sm:p-6 shadow-sm h-fit lg:max-h-[800px] lg:overflow-y-auto transition-colors duration-300 ${formData.type === 'INCOME' ? 'bg-green-50 border-green-200' : (formData.type === 'TRANSFER' ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200')}`}>
           <h2 className="mb-4 text-xl font-semibold">Registrar Movimiento</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -972,11 +972,87 @@ export default function TesoreriaPage() {
         </div>
 
         {/* Historial */}
-        <div className="col-span-1 lg:col-span-2 rounded-xl border bg-white shadow-sm overflow-hidden flex flex-col h-[600px]">
-          <div className="p-4 border-b bg-gray-50 font-semibold text-gray-700">
-            Últimos Movimientos
+        <div className="col-span-1 lg:col-span-2 rounded-xl border bg-white shadow-sm overflow-hidden flex flex-col lg:h-[600px]">
+          <div className="p-3.5 sm:p-4 border-b bg-gray-50 flex items-center justify-between gap-2">
+            <span className="font-semibold text-gray-700 text-sm sm:text-base">
+              Últimos Movimientos {selectedFilterAccount ? `· ${selectedFilterAccount}` : ''}
+            </span>
+            {selectedFilterAccount && (
+              <button
+                type="button"
+                onClick={() => setSelectedFilterAccount(null)}
+                className="text-xs font-semibold text-indigo-600 hover:underline whitespace-nowrap"
+              >
+                Ver todas
+              </button>
+            )}
           </div>
-          <div className="overflow-auto flex-1 p-0">
+
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-gray-100 bg-white">
+            {(() => {
+              if (isLoading) return <div className="p-6 text-center text-sm text-gray-500">Cargando...</div>;
+              const displayedTransacciones = selectedFilterAccount
+                ? transacciones.filter(t => t.account === selectedFilterAccount)
+                : transacciones;
+              if (displayedTransacciones.length === 0) {
+                return <div className="p-6 text-center text-sm text-gray-500">No hay movimientos.</div>;
+              }
+              return displayedTransacciones.map((t) => {
+                const canModify = t.createdAt && !t.parentTransactionId && (new Date().getTime() - new Date(t.createdAt).getTime()) / (1000 * 3600 * 24) <= 5;
+                return (
+                  <div key={t.id} className="p-3 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500">
+                          <span className="font-semibold text-gray-700">{new Date(t.date).toLocaleDateString('es-AR')}</span>
+                          {!selectedFilterAccount && (
+                            <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${ACCOUNT_COLORS[t.account]?.badgeBg || ACCOUNT_COLORS['DEFAULT'].badgeBg}`}>
+                              {t.account}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs font-semibold text-gray-900 mt-0.5 break-words">
+                          {t.category} {t.client ? `- ${t.client.name}` : ''}
+                        </div>
+                        {t.description && (
+                          <div className="text-[11px] text-gray-600 break-words">{t.description}</div>
+                        )}
+                      </div>
+                      <div className="text-right shrink-0 tabular-nums">
+                        <div className={`text-sm font-bold ${t.amount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          {t.amount >= 0 ? '+' : '-'}${Math.abs(t.amount).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </div>
+                        {selectedFilterAccount && (
+                          <div className="text-[11px] font-semibold text-gray-600">
+                            Saldo: ${(t.runningBalance || 0).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {canModify && (
+                      <div className="flex justify-end gap-2 pt-1">
+                        <button
+                          onClick={() => setEditingTx(t)}
+                          className="inline-flex items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] font-medium text-gray-700"
+                        >
+                          <Edit2 size={12} /> Editar
+                        </button>
+                        <button
+                          onClick={() => handleDeleteTx(t)}
+                          className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-medium text-red-700"
+                        >
+                          <Trash2 size={12} /> Eliminar
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              });
+            })()}
+          </div>
+
+          <div className="hidden md:block overflow-auto flex-1 p-0">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50 sticky top-0">
                 <tr>

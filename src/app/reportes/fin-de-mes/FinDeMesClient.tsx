@@ -318,7 +318,7 @@ export default function FinDeMesClient({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
             </Link>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
               Cierre de Mes y Socios
             </h1>
             {isMonthClosed ? (
@@ -436,12 +436,12 @@ export default function FinDeMesClient({
       )}
 
       {/* Tarjetas de Cuenta Corriente de Socios */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* TARJETA FEDE */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex justify-between items-center border-b pb-2 mb-4">
-              <h2 className="text-xl font-bold text-gray-800">Cuenta Corriente Fede</h2>
+            <div className="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-3 sm:mb-4">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-800">Cuenta Corriente Fede</h2>
               <button
                 type="button"
                 onClick={() => setShowRetirosModal('F')}

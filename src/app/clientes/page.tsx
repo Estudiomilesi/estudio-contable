@@ -320,12 +320,12 @@ export default function ClientesPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Gestión de Clientes</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Gestión de Clientes</h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:gap-8 md:grid-cols-3">
         {/* Formulario */}
-        <div className="col-span-1 rounded-xl border bg-white p-6 shadow-sm sticky top-6 h-fit max-h-[calc(100vh-40px)] overflow-y-auto">
+        <div className="col-span-1 rounded-xl border bg-white p-4 sm:p-6 shadow-sm h-fit md:sticky md:top-6 md:max-h-[calc(100vh-40px)] md:overflow-y-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-semibold">{isEditing ? 'Editar Cliente' : 'Nuevo Cliente'}</h2>
             {isEditing && (
@@ -335,7 +335,7 @@ export default function ClientesPage() {
             )}
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center gap-6 mb-2">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-2">
               <div className="flex items-center gap-2">
                 <input type="checkbox" id="isActive" checked={formData.isActive} onChange={e => setFormData({...formData, isActive: e.target.checked})} className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
                 <label htmlFor="isActive" className="text-sm font-medium text-gray-700">Cliente Activo</label>
@@ -387,7 +387,7 @@ export default function ClientesPage() {
                 className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" 
               />
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {!IS_SINGLE_USER && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Etiqueta</label>
@@ -457,10 +457,10 @@ export default function ClientesPage() {
         </div>
 
         {/* Tabla */}
-        <div className="col-span-1 md:col-span-2 rounded-xl border bg-white shadow-sm overflow-hidden flex flex-col h-[calc(100vh-100px)]">
+        <div className="col-span-1 md:col-span-2 rounded-xl border bg-white shadow-sm overflow-hidden flex flex-col md:h-[calc(100vh-100px)]">
           
-          <div className="p-3 border-b bg-gray-50 flex items-center justify-between sticky top-0 z-20">
-            <div className="relative w-64">
+          <div className="p-3 border-b bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 md:sticky md:top-0 md:z-20">
+            <div className="relative w-full sm:w-64">
               <input 
                 type="text" 
                 placeholder="Buscar (min 3 letras)..." 
@@ -472,12 +472,74 @@ export default function ClientesPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <div className="text-xs text-gray-500 font-medium">
+            <div className="text-xs text-gray-500 font-medium self-end sm:self-auto">
               {filteredAndSortedClientes.length} cliente(s)
             </div>
           </div>
 
-          <div className="overflow-x-auto flex-1 p-0">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-gray-100 bg-white">
+            {isLoading ? (
+              <div className="p-6 text-center text-sm text-gray-500">Cargando...</div>
+            ) : filteredAndSortedClientes.length === 0 ? (
+              <div className="p-6 text-center text-sm text-gray-500">No hay clientes.</div>
+            ) : (
+              filteredAndSortedClientes.map((c: Client) => (
+                <div key={c.id} className={`p-3 flex items-start justify-between gap-2 ${!c.isActive ? 'opacity-60 bg-gray-50' : ''}`}>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-mono text-gray-500">#{c.code}</span>
+                      {!IS_SINGLE_USER && (
+                        <span className={`inline-flex rounded-full px-1.5 text-[10px] font-bold leading-4 border ${
+                          c.professionalLabel === 'F' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                          c.professionalLabel === 'FJ' ? 'bg-purple-100 text-purple-800 border-purple-200' :
+                          'bg-orange-100 text-orange-800 border-orange-200'
+                        }`}>
+                          {c.professionalLabel}
+                        </span>
+                      )}
+                      {!IS_SINGLE_USER && c.hasAbono && c.assignedCollaborator && (
+                        <span className={`font-medium px-1.5 py-0.5 rounded border text-[10px] leading-none ${getCollabColor(c.assignedCollaborator)}`}>
+                          {c.assignedCollaborator}
+                        </span>
+                      )}
+                      <span className={`inline-flex items-center gap-1 text-[10px] font-medium ${c.isActive ? 'text-green-700' : 'text-red-600'}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${c.isActive ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                        {c.isActive ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-gray-900 mt-1 break-words">{c.name}</div>
+                    <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-600 tabular-nums">
+                      <span>{c.defaultBillingProfile === 'FEDE_RI' ? 'Fede RI' : c.defaultBillingProfile === 'JUANMA_MONO' ? (IS_CORI ? 'Mono' : 'JuanMa Mono') : 'No Fiscal'}</span>
+                      <span>·</span>
+                      <span className="font-bold text-gray-800">${c.currentFee.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => {
+                        handleEdit(c);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="p-2 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-600"
+                      title="Editar cliente"
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(c.id)}
+                      className="p-2 rounded-lg border border-red-200 bg-red-50 text-red-600"
+                      title="Eliminar cliente"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto flex-1 p-0">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-100 sticky top-0 z-10 shadow-sm">
                 <tr>
