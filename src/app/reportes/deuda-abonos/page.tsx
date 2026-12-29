@@ -9,17 +9,39 @@ export default async function DeudaAbonosPage() {
 
   const whereClient = isJuanma ? { professionalLabel: { in: ['FJ', 'JF'] as any } } : {};
 
-  // Buscar todos los cargos impagos (deuda total y filtro de abonos mensuales)
-  const todosLosCargos = await prisma.accountTransaction.findMany({
-    where: {
-      type: 'CHARGE',
-      client: whereClient
-    },
-    include: {
-      client: { select: { id: true, code: true, name: true, professionalLabel: true } },
-      paymentsApplied: { select: { amount: true } }
-    },
-    orderBy: { date: 'desc' }
+  // Buscar todos los cargos impagos y pagos sin aplicar en paralelo
+  const [todosLosCargos, todosLosPagos] = await Promise.all([
+    prisma.accountTransaction.findMany({
+      where: {
+        type: 'CHARGE',
+        client: whereClient
+      },
+      include: {
+        client: { select: { id: true, code: true, name: true, professionalLabel: true } },
+        paymentsApplied: { select: { amount: true } }
+      },
+      orderBy: { date: 'desc' }
+    }),
+    prisma.accountTransaction.findMany({
+      where: {
+        type: 'PAYMENT',
+        client: whereClient
+      },
+      select: {
+        clientId: true,
+        amount: true,
+        chargesCovered: { select: { amount: true } }
+      }
+    })
+  ]);
+
+  const unappliedByClient: Record<string, number> = {};
+  todosLosPagos.forEach(p => {
+    const used = p.chargesCovered.reduce((sum, app) => sum + app.amount, 0);
+    const rem = p.amount - used;
+    if (rem > 0.01) {
+      unappliedByClient[p.clientId] = (unappliedByClient[p.clientId] || 0) + rem;
+    }
   });
 
   type RawDebt = {
@@ -28,6 +50,7 @@ export default async function DeudaAbonosPage() {
     name: string;
     label: string;
     totalDebt: number;
+    unappliedPayments: number;
     monthsCount: number;
     monthsDebt: Record<string, number>;
   };
@@ -48,6 +71,7 @@ export default async function DeudaAbonosPage() {
             name: charge.client.name,
             label: charge.client.professionalLabel,
             totalDebt: 0,
+            unappliedPayments: unappliedByClient[charge.clientId] || 0,
             monthsCount: 0,
             monthsDebt: {}
           };

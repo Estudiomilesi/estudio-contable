@@ -10,11 +10,12 @@ type ClientDebt = {
   name: string;
   label: string;
   totalDebt: number;
+  unappliedPayments: number;
   monthsCount: number;
   monthsDebt: Record<string, number>;
 };
 
-type SortField = 'name' | 'code' | 'label' | 'totalDebt' | 'monthsCount';
+type SortField = 'name' | 'code' | 'label' | 'totalDebt' | 'unappliedPayments' | 'monthsCount';
 type SortOrder = 'asc' | 'desc';
 
 export default function DeudaAbonosClient({ 
@@ -52,7 +53,7 @@ export default function DeudaAbonosClient({
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     } else {
       setSortField(field);
-      setSortOrder(field === 'totalDebt' || field === 'monthsCount' ? 'desc' : 'asc');
+      setSortOrder(field === 'totalDebt' || field === 'unappliedPayments' || field === 'monthsCount' ? 'desc' : 'asc');
     }
   };
 
@@ -71,6 +72,8 @@ export default function DeudaAbonosClient({
         comparison = (a.label || '').localeCompare(b.label || '');
       } else if (sortField === 'totalDebt') {
         comparison = a.totalDebt - b.totalDebt;
+      } else if (sortField === 'unappliedPayments') {
+        comparison = a.unappliedPayments - b.unappliedPayments;
       } else if (sortField === 'monthsCount') {
         comparison = a.monthsCount - b.monthsCount;
       }
@@ -179,6 +182,16 @@ export default function DeudaAbonosClient({
                     Deuda Total <ArrowUpDown className="h-3 w-3" />
                   </div>
                 </th>
+                <th 
+                  scope="col" 
+                  className="px-5 py-3 text-right text-xs font-medium text-amber-700 uppercase tracking-wider cursor-pointer hover:bg-amber-50 whitespace-nowrap"
+                  onClick={() => handleSort('unappliedPayments')}
+                  title="Pagos o Notas de Crédito a favor sin aplicar a comprobantes"
+                >
+                  <div className="flex items-center justify-end gap-1">
+                    S/ Aplicar <ArrowUpDown className="h-3 w-3" />
+                  </div>
+                </th>
                 {months.map(m => (
                   <th 
                     key={m.key} 
@@ -193,7 +206,7 @@ export default function DeudaAbonosClient({
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={5 + months.length} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={6 + months.length} className="px-6 py-8 text-center text-gray-500">
                     {scope === 'ALL' ? 'No hay clientes con deuda pendiente.' : 'No hay clientes con deuda de abonos mensuales.'}
                   </td>
                 </tr>
@@ -216,8 +229,11 @@ export default function DeudaAbonosClient({
                     <td className="px-4 py-4 whitespace-nowrap text-sm text-center font-bold text-orange-600 bg-orange-50/30">
                       {client.monthsCount}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-red-600 bg-red-50/30">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-red-600 bg-red-50/30 tabular-nums">
                       {formatCurrency(client.totalDebt)}
+                    </td>
+                    <td className={`px-5 py-4 whitespace-nowrap text-sm text-right tabular-nums ${client.unappliedPayments > 0.01 ? 'font-bold text-amber-700 bg-amber-50/60' : 'text-gray-300'}`}>
+                      {client.unappliedPayments > 0.01 ? formatCurrency(client.unappliedPayments) : '-'}
                     </td>
                     {months.map(m => {
                       const amount = client.monthsDebt[m.key];
@@ -240,8 +256,14 @@ export default function DeudaAbonosClient({
                   <td className="px-4 py-4 whitespace-nowrap text-sm text-center text-gray-900">
                     -
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-red-700 bg-red-100/50">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-red-700 bg-red-100/50 tabular-nums">
                     {formatCurrency(filteredData.reduce((acc, curr) => acc + curr.totalDebt, 0))}
+                  </td>
+                  <td className="px-5 py-4 whitespace-nowrap text-sm text-right text-amber-800 bg-amber-100/60 tabular-nums">
+                    {(() => {
+                      const totalUnapplied = filteredData.reduce((acc, curr) => acc + (curr.unappliedPayments || 0), 0);
+                      return totalUnapplied > 0.01 ? formatCurrency(totalUnapplied) : '-';
+                    })()}
                   </td>
                   {months.map(m => {
                     const totalMonth = filteredData.reduce((acc, curr) => acc + (curr.monthsDebt[m.key] || 0), 0);
