@@ -32,8 +32,8 @@ export default function ReportesDashboard() {
       color: "bg-orange-50 border-orange-200 text-orange-900 hover:bg-orange-100"
     },
     {
-      title: "Deuda de Abonos",
-      description: "Estado de deuda de abonos mensuales pendiente de cobro por cliente y mes.",
+      title: "Deuda por Cliente",
+      description: "Estado de deuda total pendiente de cobro por cliente y mes, con filtro para ver solo abonos.",
       href: "/reportes/deuda-abonos",
       icon: "🚨",
       color: "bg-red-50 border-red-200 text-red-900 hover:bg-red-100"

@@ -18,17 +18,25 @@ type SortField = 'name' | 'code' | 'label' | 'totalDebt' | 'monthsCount';
 type SortOrder = 'asc' | 'desc';
 
 export default function DeudaAbonosClient({ 
-  data, 
-  months,
+  allData,
+  allMonths,
+  abonosData,
+  abonosMonths,
   isJuanma
 }: { 
-  data: ClientDebt[];
-  months: { key: string, label: string }[];
+  allData: ClientDebt[];
+  allMonths: { key: string, label: string }[];
+  abonosData: ClientDebt[];
+  abonosMonths: { key: string, label: string }[];
   isJuanma: boolean;
 }) {
+  const [scope, setScope] = useState<'ALL' | 'ABONOS'>('ALL');
   const [filterLabel, setFilterLabel] = useState<string>('ALL');
   const [sortField, setSortField] = useState<SortField>('totalDebt');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+
+  const data = scope === 'ALL' ? allData : abonosData;
+  const months = scope === 'ALL' ? allMonths : abonosMonths;
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-AR', {
@@ -71,16 +79,41 @@ export default function DeudaAbonosClient({
   }, [data, sortField, sortOrder, filterLabel]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/reportes" className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-            <ArrowLeft className="h-6 w-6 text-gray-600" />
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link href="/reportes" className="p-2 hover:bg-gray-100 rounded-full transition-colors -ml-2">
+            <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600" />
           </Link>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900">Deuda de Abonos por Cliente</h1>
-            <p className="text-gray-600 mt-2">Detalle de meses impagos de abonos mensuales.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Deuda por Cliente</h1>
+            <p className="text-xs sm:text-sm text-gray-600 mt-1">
+              {scope === 'ALL'
+                ? 'Detalle de todos los comprobantes y cargos impagos por mes.'
+                : 'Detalle de meses impagos de abonos mensuales.'}
+            </p>
           </div>
+        </div>
+
+        <div className="inline-flex bg-gray-200 p-1 rounded-lg self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setScope('ALL')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
+              scope === 'ALL' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Deuda Total
+          </button>
+          <button
+            type="button"
+            onClick={() => setScope('ABONOS')}
+            className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
+              scope === 'ABONOS' ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            Solo Abonos
+          </button>
         </div>
       </div>
 
@@ -161,7 +194,7 @@ export default function DeudaAbonosClient({
               {filteredData.length === 0 ? (
                 <tr>
                   <td colSpan={5 + months.length} className="px-6 py-8 text-center text-gray-500">
-                    No hay clientes con deuda de abonos mensuales.
+                    {scope === 'ALL' ? 'No hay clientes con deuda pendiente.' : 'No hay clientes con deuda de abonos mensuales.'}
                   </td>
                 </tr>
               ) : (
