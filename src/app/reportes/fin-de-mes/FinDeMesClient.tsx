@@ -127,6 +127,7 @@ export default function FinDeMesClient({
   const [isEgresosExpanded, setIsEgresosExpanded] = useState(false);
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(true);
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+  const [expandedEmployees, setExpandedEmployees] = useState<Record<string, boolean>>({});
   const [showRetirosModal, setShowRetirosModal] = useState<'F' | 'FJ' | null>(null);
   const [isSubmittingClose, setIsSubmittingClose] = useState(false);
 
@@ -143,6 +144,10 @@ export default function FinDeMesClient({
 
   const toggleCategory = (category: string) => {
     setExpandedCategories(prev => ({ ...prev, [category]: !prev[category] }));
+  };
+
+  const toggleEmployee = (employeeKey: string) => {
+    setExpandedEmployees(prev => ({ ...prev, [employeeKey]: !prev[employeeKey] }));
   };
 
   const formatMoney = (val: number) =>
@@ -262,7 +267,14 @@ export default function FinDeMesClient({
   };
 
   const groupedEgresos = useMemo(() => {
-    const groups: Record<string, { category: string; F: number; FJ: number; Consolidado: number; details: any[] }> = {};
+    const groups: Record<string, {
+      category: string;
+      F: number;
+      FJ: number;
+      Consolidado: number;
+      details: any[];
+      employeeGroups?: { name: string; F: number; FJ: number; Consolidado: number; details: any[] }[];
+    }> = {};
     gastosDetalle.forEach(g => {
       if (!groups[g.category]) groups[g.category] = { category: g.category, F: 0, FJ: 0, Consolidado: 0, details: [] };
       
@@ -288,6 +300,27 @@ export default function FinDeMesClient({
         amtTotal
       });
     });
+
+    Object.values(groups).forEach(group => {
+      if (group.category.trim().toLowerCase() === 'sueldos') {
+        const byEmp: Record<string, { name: string; F: number; FJ: number; Consolidado: number; details: any[] }> = {};
+        group.details.forEach(d => {
+          const empName =
+            d.employee?.name?.trim() ||
+            d.salaries?.[0]?.employee?.name?.trim() ||
+            'Sin colaborador asignado';
+          if (!byEmp[empName]) {
+            byEmp[empName] = { name: empName, F: 0, FJ: 0, Consolidado: 0, details: [] };
+          }
+          byEmp[empName].F += d.amtF || 0;
+          byEmp[empName].FJ += d.amtFJ || 0;
+          byEmp[empName].Consolidado += d.amtTotal || 0;
+          byEmp[empName].details.push(d);
+        });
+        group.employeeGroups = Object.values(byEmp).sort((a, b) => b.Consolidado - a.Consolidado);
+      }
+    });
+
     return Object.values(groups).sort((a, b) => b.Consolidado - a.Consolidado);
   }, [gastosDetalle]);
 
@@ -720,7 +753,47 @@ export default function FinDeMesClient({
                     {!hideJuanma && <td className="px-6 py-2 text-right tabular-nums text-sm text-red-500 border-l border-gray-200">-${g.FJ.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>}
                     <td className="px-6 py-2 text-right tabular-nums text-sm text-gray-700 font-medium border-l border-gray-200">{effectiveIsJuanma || hideJuanma ? '-' : `-$${g.Consolidado.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`}</td>
                   </tr>
-                  {expandedCategories[g.category] && g.details.map((d, di) => {
+                  {expandedCategories[g.category] && (g.employeeGroups ? (
+                    g.employeeGroups.map((emp, ei) => {
+                      if (effectiveIsJuanma && emp.FJ === 0) return null;
+                      if (hideJuanma && emp.F === 0) return null;
+                      const empKey = `${g.category}::${emp.name}`;
+                      const isEmpExpanded = Boolean(expandedEmployees[empKey]);
+                      return (
+                        <React.Fragment key={`egr-emp-${i}-${ei}`}>
+                          <tr
+                            className="bg-white hover:bg-gray-50 cursor-pointer"
+                            onClick={() => toggleEmployee(empKey)}
+                          >
+                            <td className="px-10 py-2 text-xs text-gray-600 pl-[3.5rem] flex items-center gap-1.5 font-medium">
+                              <svg className={`h-3 w-3 transform transition-transform text-gray-400 ${isEmpExpanded ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                              <span>{emp.name}</span>
+                              {emp.details.length > 1 && (
+                                <span className="text-[11px] font-normal text-gray-400">({emp.details.length} mov.)</span>
+                              )}
+                            </td>
+                            {!effectiveIsJuanma && <td className="px-6 py-2 text-right tabular-nums text-xs text-red-400 border-l border-gray-200">{emp.F !== 0 ? `-$${emp.F.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-'}</td>}
+                            {!hideJuanma && <td className="px-6 py-2 text-right tabular-nums text-xs text-red-400 border-l border-gray-200">{emp.FJ !== 0 ? `-$${emp.FJ.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-'}</td>}
+                            <td className="px-6 py-2 text-right tabular-nums text-xs text-gray-500 font-medium border-l border-gray-200">{effectiveIsJuanma || hideJuanma ? '-' : `-$${emp.Consolidado.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`}</td>
+                          </tr>
+                          {isEmpExpanded && emp.details.map((d, di) => {
+                            if (effectiveIsJuanma && (d.amtFJ || 0) === 0) return null;
+                            if (hideJuanma && (d.amtF || 0) === 0) return null;
+                            return (
+                              <tr key={`egr-emp-det-${i}-${ei}-${di}`} className="bg-gray-50/40">
+                                <td className="px-10 py-1.5 text-xs text-gray-400 pl-[5rem]">
+                                  {new Date(d.date).toLocaleDateString('es-AR')} - {d.description || 'Sin detalle'} {d.clientName ? `(${d.clientName})` : ''}
+                                </td>
+                                {!effectiveIsJuanma && <td className="px-6 py-1.5 text-right tabular-nums text-xs text-red-300 border-l border-gray-200">{d.amtF !== 0 ? `-$${d.amtF.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-'}</td>}
+                                {!hideJuanma && <td className="px-6 py-1.5 text-right tabular-nums text-xs text-red-300 border-l border-gray-200">{d.amtFJ !== 0 ? `-$${d.amtFJ.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '-'}</td>}
+                                <td className="px-6 py-1.5 text-right tabular-nums text-xs text-gray-300 border-l border-gray-200">{effectiveIsJuanma || hideJuanma ? '-' : `-$${d.amtTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`}</td>
+                              </tr>
+                            );
+                          })}
+                        </React.Fragment>
+                      );
+                    })
+                  ) : g.details.map((d, di) => {
                     if (effectiveIsJuanma && (d.amtFJ || 0) === 0) return null;
                     if (hideJuanma && (d.amtF || 0) === 0) return null;
                     return (
@@ -733,7 +806,7 @@ export default function FinDeMesClient({
                         <td className="px-6 py-1.5 text-right tabular-nums text-xs text-gray-300 border-l border-gray-200">{effectiveIsJuanma || hideJuanma ? '-' : `-$${d.amtTotal.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`}</td>
                       </tr>
                     );
-                  })}
+                  }))}
                 </React.Fragment>
               );
             })}

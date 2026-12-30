@@ -143,7 +143,15 @@ export default async function FinDeMesPage({ searchParams }: { searchParams: Pro
         { category: 'Retiro Juanma' } // Reintegros de Juanma (INCOME)
       ]
     },
-    include: { client: { select: { professionalLabel: true, name: true } } },
+    include: {
+      client: { select: { professionalLabel: true, name: true } },
+      employee: { select: { name: true } },
+      salaries: {
+        select: {
+          employee: { select: { name: true } }
+        }
+      }
+    },
     orderBy: { date: 'asc' }
   });
 
