@@ -384,6 +384,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ ...mainTreasuryTx, createdAccountTxIds }, { status: 201 });
     }
 
+    const allowsEmployee = data.category === 'Sueldos' || data.category?.includes('Participacion') || data.category?.includes('Participación');
+
     const nuevaTransaccion = await prisma.treasuryTransaction.create({
       data: {
         date: parseToUtcNoon(data.date),
@@ -393,7 +395,7 @@ export async function POST(request: Request) {
         category: data.category, // Honorarios, Gastos, Retiro Fede, etc
         description: data.description || null,
         clientId: data.clientId || null,
-        employeeId: data.employeeId || null,
+        employeeId: allowsEmployee ? (data.employeeId || null) : null,
       }
     });
 

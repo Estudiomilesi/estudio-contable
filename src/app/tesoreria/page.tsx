@@ -528,7 +528,9 @@ export default function TesoreriaPage() {
                   setFormData({
                     ...formData, 
                     type: e.target.value,
-                    category: e.target.value === 'INCOME' ? 'Honorarios' : (e.target.value === 'TRANSFER' ? 'Pase de Caja' : 'Gastos Generales')
+                    category: e.target.value === 'INCOME' ? 'Honorarios' : (e.target.value === 'TRANSFER' ? 'Pase de Caja' : 'Gastos Generales'),
+                    employeeId: '',
+                    salaryMonth: ''
                   });
                   setSelectedCheckIds([]);
                 }} 
@@ -725,7 +727,20 @@ export default function TesoreriaPage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700">Categoría</label>
-              <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+              <select
+                value={formData.category}
+                onChange={e => {
+                  const newCat = e.target.value;
+                  const allowsEmployee = newCat === 'Sueldos' || newCat.includes('Participacion') || newCat.includes('Participación');
+                  setFormData({
+                    ...formData,
+                    category: newCat,
+                    employeeId: allowsEmployee ? formData.employeeId : '',
+                    salaryMonth: newCat === 'Sueldos' ? formData.salaryMonth : ''
+                  });
+                }}
+                className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              >
                 {formData.type === 'TRANSFER' ? (
                   <option value="Pase de Caja">Pase de Caja (Automático)</option>
                 ) : formData.type === 'INCOME' ? (
@@ -1226,7 +1241,15 @@ export default function TesoreriaPage() {
                 <label className="block text-sm font-medium text-gray-700">Categoría</label>
                 <select 
                   value={editingTx.category} 
-                  onChange={e => setEditingTx({...editingTx, category: e.target.value})}
+                  onChange={e => {
+                    const newCat = e.target.value;
+                    const allowsEmployee = newCat === 'Sueldos' || newCat.includes('Participacion') || newCat.includes('Participación');
+                    setEditingTx({
+                      ...editingTx,
+                      category: newCat,
+                      employeeId: allowsEmployee ? editingTx.employeeId : ''
+                    });
+                  }}
                   className="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                 >
                   {(() => {

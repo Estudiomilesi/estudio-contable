@@ -17,13 +17,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     const { category, description, employeeId } = data;
+    const allowsEmployee = category === 'Sueldos' || category?.includes('Participacion') || category?.includes('Participación');
 
     const tx = await prisma.treasuryTransaction.update({
       where: { id },
       data: {
         category,
         description,
-        employeeId: employeeId !== undefined ? employeeId : undefined
+        employeeId: allowsEmployee ? (employeeId !== undefined ? (employeeId || null) : undefined) : null
       }
     });
 
