@@ -381,6 +381,85 @@ export default function ReportClient({ transacciones, isFacturado, initialLabel,
             </tbody>
             {processedData.length > 0 && (
               <tfoot className="bg-gray-50 font-bold border-t-2 border-gray-300">
+                {viewMode === 'AGRUPADO' ? (
+                  <>
+                    <tr>
+                      <td className="px-6 py-4 text-left text-sm text-gray-900 uppercase">Totales</td>
+                      <td className="px-6 py-4 text-center text-sm text-gray-900 tabular-nums">{breakdown.total.count}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right tabular-nums">
+                        ${currentTotalNeto.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right tabular-nums">
+                        ${currentTotalIva.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      </td>
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm text-right tabular-nums ${isFacturado ? 'text-indigo-700' : 'text-green-700'}`}>
+                        ${currentTotalAmount.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                      </td>
+                      <td className="px-6 py-4 text-center text-sm text-gray-700 tabular-nums">100%</td>
+                    </tr>
+                    {breakdown.f.count > 0 && (
+                      <tr>
+                        <td className="px-6 py-2 text-left text-sm text-green-800">Total F</td>
+                        <td className="px-6 py-2 text-center text-sm text-green-800 tabular-nums">
+                          {breakdown.f.count} <span className="text-xs font-normal opacity-80">({breakdown.f.pctCount.toFixed(1)}%)</span>
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-green-900">
+                          ${breakdown.f.net.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-green-900">
+                          ${breakdown.f.iva.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-green-900">
+                          ${breakdown.f.total.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 text-center text-xs text-green-900 tabular-nums">
+                          {breakdown.f.pctAmt.toFixed(1)}%
+                        </td>
+                      </tr>
+                    )}
+                    {breakdown.fj.count > 0 && (
+                      <tr>
+                        <td className="px-6 py-2 text-left text-sm text-orange-800">Total FJ</td>
+                        <td className="px-6 py-2 text-center text-sm text-orange-800 tabular-nums">
+                          {breakdown.fj.count} <span className="text-xs font-normal opacity-80">({breakdown.fj.pctCount.toFixed(1)}%)</span>
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-orange-900">
+                          ${breakdown.fj.net.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-orange-900">
+                          ${breakdown.fj.iva.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-orange-900">
+                          ${breakdown.fj.total.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 text-center text-xs text-orange-900 tabular-nums">
+                          {breakdown.fj.pctAmt.toFixed(1)}%
+                        </td>
+                      </tr>
+                    )}
+                    {breakdown.jf.count > 0 && (
+                      <tr>
+                        <td className="px-6 py-2 text-left text-sm text-blue-800">Total JF</td>
+                        <td className="px-6 py-2 text-center text-sm text-blue-800 tabular-nums">
+                          {breakdown.jf.count} <span className="text-xs font-normal opacity-80">({breakdown.jf.pctCount.toFixed(1)}%)</span>
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-blue-900">
+                          ${breakdown.jf.net.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-blue-900">
+                          ${breakdown.jf.iva.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 whitespace-nowrap text-sm text-right tabular-nums text-blue-900">
+                          ${breakdown.jf.total.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </td>
+                        <td className="px-6 py-2 text-center text-xs text-blue-900 tabular-nums">
+                          {breakdown.jf.pctAmt.toFixed(1)}%
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                ) : (
+                  <>
                 <tr>
                   <td colSpan={2} className="px-6 py-4 text-right tabular-nums text-sm text-gray-900 uppercase">Totales ({breakdown.total.count} Mov.)</td>
                   <td className="px-6 py-4 text-center text-sm text-gray-700">100%</td>
@@ -454,6 +533,8 @@ export default function ReportClient({ transacciones, isFacturado, initialLabel,
                       ${breakdown.jf.total.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                     </td>
                   </tr>
+                )}
+                  </>
                 )}
               </tfoot>
             )}
