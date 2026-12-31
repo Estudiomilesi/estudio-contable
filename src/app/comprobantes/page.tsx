@@ -84,6 +84,7 @@ export default function ComprobantesPage() {
   // Table state
   const [filterLabel, setFilterLabel] = useState('ALL');
   const [tableClientFilter, setTableClientFilter] = useState('');
+  const [onlyPendingAfip, setOnlyPendingAfip] = useState(false);
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' } | null>({ key: 'date', direction: 'desc' });
 
   const [form, setForm] = useState({
@@ -402,6 +403,9 @@ export default function ComprobantesPage() {
       } else {
         result = result.filter(c => c.client?.professionalLabel === filterLabel);
       }
+    }
+    if (onlyPendingAfip) {
+      result = result.filter(c => c.billingProfile !== 'NO_FISCAL' && !c.isEmailed);
     }
     if (tableClientFilter.trim() !== '') {
       const q = tableClientFilter.trim().toLowerCase();
@@ -733,11 +737,42 @@ export default function ComprobantesPage() {
         {/* LISTADO LATERAL (TABLA) */}
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col lg:max-h-[800px]">
           <div className="p-3.5 sm:p-4 border-b bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold text-gray-800">Últimos Comprobantes</h2>
               <span className="text-xs text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full font-medium">
                 {processedComprobantes().length}
               </span>
+              {(() => {
+                const pendingAfipCount = comprobantes.filter(c => {
+                  if (filterLabel !== 'ALL') {
+                    if (filterLabel === 'FJ_JF') {
+                      if (c.client?.professionalLabel !== 'FJ' && c.client?.professionalLabel !== 'JF') return false;
+                    } else if (c.client?.professionalLabel !== filterLabel) {
+                      return false;
+                    }
+                  }
+                  return c.billingProfile !== 'NO_FISCAL' && !c.isEmailed;
+                }).length;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyPendingAfip(prev => !prev)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
+                      onlyPendingAfip
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'bg-white text-blue-700 border-blue-200 hover:bg-blue-50'
+                    }`}
+                    title="Mostrar solo comprobantes fiscales esperando que se les suba el PDF de AFIP"
+                  >
+                    Pendientes AFIP
+                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                      onlyPendingAfip ? 'bg-blue-800 text-white' : 'bg-blue-100 text-blue-800'
+                    }`}>
+                      {pendingAfipCount}
+                    </span>
+                  </button>
+                );
+              })()}
             </div>
             <div className="relative w-full sm:w-72">
               <input
